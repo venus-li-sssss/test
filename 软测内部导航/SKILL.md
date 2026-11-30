@@ -297,6 +297,7 @@ desc 存成 UTF-8 文件用 `--desc-file` 传：cmd 的 codepage 会把一长串
 - 测试与报告：`版本系统测试报告生成`、`对外报告`、`test-case-writer`（本地）、`pressure-test`、`auto-test`（本地）
 - JIRA / 修改点：`jira-data-access`、`changelist2xlsx`
 - 路测：`路测全流程`、`路测场景截图`、`轨迹对比-图新地球`（后者本地）
+- 项目机型：`qdm562-project`、`qdm559-project`
 - 飞书：`feishu-docs`、`feishu-software-download`
 - 下载站：`toolhub-software`、`qdisk-quectel`
 - 邮箱：`msgraph-delegated-setup`（Outlook/M365 读写 + 草稿，每台机首次设备码登录）
@@ -333,6 +334,7 @@ python scripts/audit_cards.py --json       # 机器可读
 
 ## ⑪ 历史快照（只对比趋势，别当现状）
 
+- **2026-11-30**：新增「QDM559 项目知识」卡片（`22eb3a2d-b84e-40e4-9f83-ef504fca223d`，分类 项目信息，sortOrder=2 紧挨 QDM562；「项目信息总表」顺延 3）。① skill 侧新增 GitHub 目录 `qdm559-project`（SKILL.md + references/RTT抓日志.md、烧录与升级包.md、日志上报压测与九号平台.md）：STM32G0B0CE RTT 抓取（4000kHz / 通道 0 / 0 字节排查）、JFlash 工程与 hex/bin/_ota 三种包、boot 被整片擦除后的恢复（只擦目标扇区）、日志上报压测 QDM551 残留清单、九号隧道 10.99.80.207（QDM562 是 .246）。② 卡片 skills[] 挂 `qdm559-project` + `qdisk-quectel`（网盘取包），desc 460/500；`audit_cards.py` 体检 ✅ 可执行。
 - **2026-11-27（下午）**：定了**「经验先写 desc，别急着做 skill」**的口径，写进 ⑥ 新增的
   《先决定：经验写进卡片 desc，还是做成 skill？》一节——①一句话能说清的经验（结论/口径/铁律/踩坑/实测数值）
   直接进卡片 `description`，全员可见、成本 0；②要跑命令/多步流程的才做 skill 挂 `skills[]`；
