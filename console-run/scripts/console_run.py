@@ -40,8 +40,14 @@ def build_worker_bat(title, workdir, tee, log_path, cmd, no_tee=False):
     lines = [
         "@echo off",
         "title %s" % title,              # 中文标题放 chcp 之前，按 GBK 解析才对
-        "chcp 65001 >nul",               # 之后内容一律 ASCII，中文交给 python 打
+        # 工作目录也必须放在 chcp 之前：chcp 65001 之后 cmd 会按 UTF-8 重新读 bat，
+        # GBK 写的中文路径会变成乱码 → cd 失败（实测会静默跑到 C:\Windows\System32）
         'cd /d "%s"' % workdir,
+        "chcp 65001 >nul",               # 之后内容一律 ASCII，中文交给 python 打
+        # 把日志路径交给子进程：human_gate.py etc. 会把「人工卡点」记录追加到 <log>.human.jsonl
+        'set "CONSOLE_RUN_LOG=%s"' % log_path,
+        'set "HUMAN_GATE_RECORD=%s.human.jsonl"' % log_path,
+        "set PYTHONUNBUFFERED=1",
         "echo [console_run] cmd : %s" % cmdline,
         "echo [console_run] log : %s" % log_path,
         "echo.",
@@ -66,6 +72,11 @@ def build_launcher_bat(worker_bat):
         'start "" cmd /k "%s"' % worker_bat,
         "",
     ])
+
+
+def default_log_dir():
+    """默认日志目录：有 D: 用 D:\\logs（历史口径），没有 D: 退到 ~\\logs（别硬写死盘符）。"""
+    return r"D:\logs" if os.path.isdir("D:\\") else os.path.join(os.path.expanduser("~"), "logs")
 
 
 def guess_stem(cmd):
@@ -101,7 +112,8 @@ def main():
         description="run a command in a detached console window (survives the agent tool call)")
     ap.add_argument("--title", "-t", default=None, help="窗口标题（默认 <脚本名>_<时间>）")
     ap.add_argument("--log", default=None, help="日志文件路径")
-    ap.add_argument("--log-dir", "-d", default=r"D:\logs", help="日志目录（默认 D:\\logs）")
+    ap.add_argument("--log-dir", "-d", default=None,
+                    help="日志目录（默认 D:\\logs；没有 D: 盘时用 ~\\logs）")
     ap.add_argument("--workdir", "-w", default=None, help="工作目录（默认当前目录）")
     ap.add_argument("--bat", default=None, help="只生成可双击的 .bat 到该路径，不启动")
     ap.add_argument("--detach", choices=["sched", "start"], default="sched",
@@ -124,7 +136,8 @@ def main():
     stem = guess_stem(cmd)
     ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     title = a.title or ("%s_%s" % (stem, ts))
-    log_path = os.path.abspath(a.log or os.path.join(a.log_dir, "%s_%s.log" % (stem, ts)))
+    log_dir = a.log_dir or default_log_dir()
+    log_path = os.path.abspath(a.log or os.path.join(log_dir, "%s_%s.log" % (stem, ts)))
     tee = os.path.join(os.path.dirname(os.path.abspath(__file__)), "console_tee.py")
 
     worker_text = build_worker_bat(title, workdir, tee, log_path, cmd, a.no_tee)
