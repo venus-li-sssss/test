@@ -191,6 +191,22 @@ python $SK add --imei N1DQH2546J0169 --file QDM562_diff_rollback.bin --version 0
 `file=SteelDustApp_ota.bin(260344B, md5 43555762ba762d1b7fb49dde6061067e)` →
 上传名 `V0.2.4.3.bin` → `file_id=121501` → 平台记录 `id=38799 / ECU / 测试 / Z0DK / 0243`。
 
+**QDM559 ECU 0244 / 0245（2026-12-02，做 ECU 互升级压力前上架的一对包）**：
+
+| 设备侧包 | 上传名 | 结果 |
+|---|---|---|
+| `QDM559_STM32G0B0_APP_01.001.01.002_V01\SteelDustApp_ota.bin`（0x0244）265,504 B | `V0.2.4.4.bin` | `file_id=137351` md5 `ED55166A3AA59EDF0276DD26A51F285C` |
+| `..._BETA261124\SteelDustApp_ota.bin`（0x0245）265,536 B | `V0.2.4.5.bin` | `file_id=137352` md5 `A19EC9F66A4A3E978D225BC0231D306A` |
+
+字段照抄既有的 0242/0243 记录：`product_key=kBwCVBq4`(Xaber 300) / `firmware_type=ECU` / `status="1"`(测试) /
+`part_code=["Z17H","Z0DK","Z17G"]` / `open_diff=0` / 车型先只挂 `K21101`。
+上架后 `firmware-version-select?product_key=kBwCVBq4&firmware_type=ECU` 能选到 0244/0245 才算成功。
+
+> **别自己搓上传脚本**：这条链路（`s3-upload` 表单字段、`relate_version:[]` 报 JSON parse error、
+> 缺 `productVehicleModelStringList` 报 1001、object 数组 vs 字符串数组）本 skill 的 `add` 全都处理好了。
+> 2026-12-02 用自写脚本多花了十几轮才通，最后发现 `add --file V0.2.4.4.bin --model kBwCVBq4,K21101 --part-code Z0DK --version 0244 --desc ...` 一条就够。
+
+
 **QDM562 记录**（2026-11-02，设备 IMEI 864107081450429 / PK `Up2aItEp` / VMC `K25901` / part_code `Z0BQ`）：
 平台上 `0764` 等版本已被占，改用 **`07F4`/`07F5` 作为平台标签**。**标签方向的读法是"升到哪个版本"**：
 `0765->0764` 的差分包（回滚 bin）写 **07F4**、`0764->0765` 的差分包（升级 bin）写 **07F5**，
@@ -352,6 +368,17 @@ C:/Users/venus.li/.workbuddy/binaries/python/versions/3.13.12/python.exe scripts
 > 与静默 FOTA 关键差异：① 端点不同（`/api/iot/send` vs `auto-group-send`）；② 单部件、带 `cmdCode:c:ota`+`actual_ota_type:2`；
 > ③ 平台只下发指令，**固件传输靠 APP 蓝牙**，故 BLE 任务初始 `status=-1`(待升级)，直到 APP 经蓝牙开始后才流转到 0/1/2。
 > 参考实现：`D:\work\QDM559\脚本\升级脚本\QDM551平台IOT升级压力_V21.py` 的 `fota_bluetooth_download_api` / `fota_update(ota_type="app")`。
+
+#### ⛔ 远程 FOTA 红线：升级中别重复下发、别杀上报进程（2026-12-02 实测两次翻车）
+
+| 动作 | 平台表现 | 任务号 |
+|---|---|---|
+| 升级途中把跑脚本的进程杀掉 | `数据流上报，任务被终止` → `upgrade_status=2` | 45407968 |
+| 紧接着重新下发（上一个还没被判结束） | `处理中，请勿重发` / `OTA远程失败` | 45407978 |
+
+正确顺序：**先查 `get-upgrade-history`（`upgrade_status=0`）确认为空** → 再下发；确实要停旧任务，
+用 `POST /api/iot/fore-close-device-ota-task`（body `{"sn":"<SN>","ota_task_result_id":<id>}`）显式收掉，
+**收掉之后不要立刻重发**，等平台把它判成终态（`upgrade_status` 不再为 0）再发。
 
 ### 5.3 🚀 一站式 `fota`（把"加包+升级+回滚"一次跑完，最少对话轮次）
 ```bash
