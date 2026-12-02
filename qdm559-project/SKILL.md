@@ -1,6 +1,6 @@
 ---
 name: qdm559-project
-description: QDM559（九号整车中控板，STM32G0B0 + RT-Thread + EC25-AUX 4G 模组）项目测试知识中枢。用在：QDM559 怎么抓 RTT 日志（日志抓取 v3.10 / 芯片 STM32G0B0CE / 4000kHz / J-Link 8.36）、RTT 抓不到 / 0 字节怎么办、从 RTT 启动日志查版本（ECU version 0x0242、fw version 242、APP 名 V22、SN 48DGZ2602J0022、MODEM VERSION EC25AUX）、用 JFlash 烧 SteelDustApp.hex（QDM559.jflash、SWD 4000、0x08000000/0x08040000）、版本包里 hex/bin/_ota.bin 怎么选、日志上报压测脚本 QDM559日志上报压力_V09.py（平台 logType 7、30min 轮询、JLink reset、QDM551 模板残留坑）、连九号内网（10.99.80.207 跳板 + SOCKS5 1080）。触发词：QDM559、RTT、J-Link、JLink、STM32G0B0CE、SteelDustApp、QDM559.jflash、ECU version、fw version 242、日志上报、48DGZ、EC25-AUX、EU/AUX 换模组。
+description: QDM559（九号整车中控板，STM32G0B0 + RT-Thread + EC25-AUX 4G 模组）项目测试知识中枢。用在：QDM559 怎么抓 RTT 日志（日志抓取 v3.10 / 芯片 STM32G0B0CE / 4000kHz / J-Link 8.36）、RTT 抓不到 / 0 字节怎么办、从 RTT 启动日志查版本（ECU version 0x0244、APP 名 002_V01、SN 48DGZ2602J0022、MODEM EC25AUX）、用 JFlash 或 JLink.exe 烧 SteelDustApp.hex（QDM559.jflash、SWD 4000、0x08000000，不擦整片）、版本包里 hex/bin/_ota.bin 怎么选、**九号平台固件上架（V0.2.4.4/V0.2.4.5.bin 命名 + 挂 K21101）+ ECU 0244↔0245 互升级挂测（QDM551平台IOT升级压力_V21 + device.yaml + 可见 CMD 窗口 + status.py 秒查状态）**、日志上报压测脚本 QDM559日志上报压力_V09.py、连九号内网（10.99.80.246 跳板 + paramiko SOCKS5 1080，OpenSSH 7.7 askpass 失效）。触发词：QDM559、RTT、J-Link、JLink、STM32G0B0CE、SteelDustApp、ECU version、fw version、0244、0245、OTA 上架、平台升级、ECU 互升级、挂测、压测、device.yaml、status.py、日志上报、48DGZ、EC25-AUX、EU/AUX 换模组。
 ---
 
 # QDM559 项目测试知识
@@ -72,7 +72,7 @@ MODEM VERSION: EC25AUXGAR08A15M1G
 | 字段 | 怎么用 |
 |---|---|
 | `QDM559_STM32G0B0_APP_01.001.01.001_Vxx` | APP 版本号，和升级包目录名一一对应（V22 / BETA260914） |
-| `ECU version: 0x0242` / `fw version: 242` | 同一个版本的两个写法：**0x0242 = 十进制 242**。平台/脚本里填 `0242` 用十六进制口径 |
+| `ECU version: 0x0244` / `fw version: 243` | **两个独立字段，不是同一个数的两种写法**（2026-12-02 实测 `002_V01`：ECU 0x0244 而 fw 243；V22 上恰好 0x0242↔242 是巧合）。**认版本只认 `ECU version`** = 平台客户版本号；`fw version` 别拿来对齐文档口径 |
 | `MODEM VERSION: EC25AUXGAR08A15M1G` | 模组固件版本，换模组（EU ↔ AUX）时一眼分辨 |
 | `sn: 48DGZ2602J0022` | 整机 SN；同一条还会打原始字节 `sn[0-9]` / `sn[10-13]`（hex，转 ASCII 就是这串） |
 | `ecu config ... dump mode: 1` | DUMP 模式已开；`at print / uart print / gps print` 都是 0，说明当前没开这些额外打印 |
@@ -99,6 +99,15 @@ MODEM VERSION: EC25AUXGAR08A15M1G
 
 已有包：`QDM559_STM32G0B0_APP_01.001.01.001_V22`、`..._BETA260914`（两者结构一致，V22 是当前板上的、BETA260914 待验证）；另有旧的 `BETA260713`、`V17` 等目录。
 
+2026-12-02 新增（可生产指令这版）：
+
+| 目录（网盘 `.../QDM559/STM32G0B0/app` 与 `app/TEMP`） | 包内 APP 串 | 客户版本号 | `SteelDustApp_ota.bin` |
+|---|---|---|---|
+| `QDM559_STM32G0B0_APP_01.001.01.002_V01` | `..._01.001.01.002_V01` | **0x0244** | 265,504 B |
+| `QDM559_STM32G0B0_APP_01.001.01.002_BETA261124` | `..._01.001.01.002_BETA261124`（**不是** `001_BETA261124`，别照口头说法填） | **0x0245** | 265,536 B |
+
+**平台 OTA 只传 `SteelDustApp_ota.bin`，且上传文件名必须写成 `V0.2.4.4.bin` / `V0.2.4.5.bin`**（平台按文件名解析版本号）；用 `SteelDustApp_ota.bin` / `QDM559_ECU_0244.bin` 这类名字一律 `4025 固件版本与文件版本(null)不一致`。上架细节见 §5.5。
+
 ## 4. 日志上报压测（QDM559日志上报压力_V09）
 
 - 位置：`F:\QDM559\脚本\日志上报\QDM559日志上报压力_V09.py`（766 KB，单文件）、`device.yaml`、`statistic_log_*.xlsx`、`fail_log_*.txt`、`script_log_*.txt`
@@ -118,15 +127,109 @@ MODEM VERSION: EC25AUXGAR08A15M1G
 
 ## 5. 连九号内网（平台判定的前提）
 
-| 项 | QDM559 | 备注 |
-|---|---|---|
-| 跳板机 | **`10.99.80.207`** | 和 QDM562 的 `10.99.80.246` **不是同一台**，抄错就白等 |
-| 账号 | `ninebot\jhdk` / `ninebot-9` | 与 QDM562 相同 |
-| 本地代理 | SOCKS5 `127.0.0.1:1080` | 起 bat 后用 `netstat -ano | findstr 127.0.0.1:1080` 验 LISTENING |
-| 正式 bat | `F:\QDM559\连接九号内网.bat` | 1524 B，GBK+CRLF，`SSH_ASKPASS` 自动喂密码、断线 5 秒重连 |
-| 旧 bat | `F:\QDM559\脚本\日志上报\连接九号内网.bat` | 145 B，写的是 `10.99.82.46`（旧 G3 地址），**别用** |
+**2026-12-02 实测口径（以这条为准）**：
 
-2026-11-26 本机实测 `10.99.80.207:22` **TCP 不通**（`Test-NetConnection` 返回 False）→ 先接公司内网/VPN，再起 bat；起来后浏览器侧用 SwitchyOmega 填 SOCKS5 `127.0.0.1:1080`。
+| 项 | 值 | 备注 |
+|---|---|---|
+| 跳板机 | **`10.99.80.246:22`** | 和 QDM562 是同一台，实测可达；`10.99.80.207` **TCP 不通**（11-26、12-02 两次都是 False），别再试 |
+| 账号 | `ninebot\jhdk` / `ninebot-9` | 与 QDM562 相同 |
+| 本地代理 | SOCKS5 `127.0.0.1:1080` | `Test-NetConnection 127.0.0.1 -Port 1080` 验；Python 走 `socks5h://127.0.0.1:1080`（`socks5h` 才会在跳板侧解 DNS） |
+| 群里的 `连接九号内网_V01.bat` | `ssh -N -D 127.0.0.1:1080 ninebot\jhdk@10.99.80.246` | 密码 `ninebot-9` |
+| 本机 OpenSSH | **7.7p1** | **不支持 `SSH_ASKPASS_REQUIRE`** → bat 的免密自动喂密码失效（这就是"照文档起 bat 起不来"的根因） |
+
+**可靠做法：用 paramiko 自写 SOCKS5 隧道**（`559_upgrade\socks_tunnel.py`，本地 1080 + CONNECT + 断线重连 + 15s keepalive）：
+
+```powershell
+Start-Process python.exe -ArgumentList "socks_tunnel.py","--listen","127.0.0.1:1080" `
+  -WorkingDirectory <脚本目录> -WindowStyle Hidden
+# 验通：curl 走代理能出 200
+curl.exe --socks5-hostname 127.0.0.1:1080 -sS -o NUL -w "%{http_code}" https://iot-test.ninebot.com/
+```
+
+**隧道易失**：关窗口 / 进程被杀就没了，平台请求报 `ConnectionError`/超时先 `Test-NetConnection 127.0.0.1 -Port 1080`，不通就重起隧道再跑，别急着怀疑平台或账号。
+
+## 5.5 平台 ECU 互升级挂测（2026-12-02 全链路实测）
+
+九号 OTA 平台（`iot-test.ninebot.com`）上把两个包都上架，然后用 `QDM551平台IOT升级压力_V21.py` 跑 `0244 ↔ 0245` 自动交替压力。**实测闭环**：0244→0245、0245→0244 各多轮成功，平台 `get-upgrade-history` 显示 `upgrade_status=1`，RTT 侧 `ECU version` 每次跳变、`g_OTA_MD5` 与对应包 md5 一致。
+
+一句话流程：
+
+1. **上架固件**（两个包都要上，型号挂 `K21101` = Xaber 300 美洲版）
+2. **写 `device.yaml`**（`ota_type: Plateform`、`fota_combination: 1`、ECU `version_a=0244 / version_b=0245`）
+3. **起隧道 + 可见 CMD 窗口跑脚本**（`console-run` 的 `console_run.py`，别在前台跑）
+4. **看状态只用秒查脚本**（§5.5.4），别用轮询/整读大日志，会显得"卡住不动"
+
+### 5.5.1 上架固件（关键就一条：文件名）
+
+平台**按上传文件名解析版本号**，所以 `SteelDustApp_ota.bin` 必须改名成 `V0.2.4.X.bin`：
+
+| 包 | 上传名 | 结果（实测） |
+|---|---|---|
+| 002_V01（0x0244） | `V0.2.4.4.bin` | `file_id=137351`，md5 `ED55166A3AA59EDF0276DD26A51F285C`，265,504 B |
+| BETA261124（0x0245） | `V0.2.4.5.bin` | `file_id=137352`，md5 `A19EC9F66A4A3E978D225BC0231D306A`，265,536 B |
+
+**别自己写上传脚本，用 `ninebot-project` 的 `add`**（它就是干这个的，参数/校验/查重都做完了）：
+
+```powershell
+$SK = <ninebot-project目录>\scripts\ninebot_ota.py
+python $SK add --file V0.2.4.4.bin --model kBwCVBq4,K21101 --part-code Z0DK --version 0244 `
+  --desc "移远内部固件，请勿升级！！！" --desc-en "QDM559 ECU 0244"
+```
+上架后用 `firmware-version-select?product_key=kBwCVBq4&firmware_type=ECU` 回查，能选到 `0244/0245` 才算真的上去了。
+（自建上传脚本踩过的坑——`relate_version: []` 报 JSON parse error、缺 `productVehicleModelStringList` 报 1001、`s3-upload` 必须带 `firmware_version/vehicle_model_codes` 表单字段——都在 `references/平台固件上架与ECU互升级挂测.md`，用 `add` 就不用管这些。）
+
+### 5.5.2 `device.yaml`（0244↔0245 最小可用）
+
+```yaml
+device_imei: "862708046065376"      # 862708046065376 对应 sn 48DGZ2602J0022
+is_vpn: False
+ota_type: Plateform                 # 注意平台这个词在脚本里拼写就是 Plateform
+fota_combination: 1
+fota_group_list: [[ECU]]
+fota_version_dict:
+  ECU:
+    version_a: "0244"
+    version_b: "0245"
+verify_initial_version: True
+first_upgrade_version: A            # 首轮从 A(0244) 升到 B(0245)
+wait_time: 60
+fota_part_timeout:
+  ECU: 600
+check_version_flag: True
+is_updata_task_id: False
+fail_stop_flag: False
+```
+
+- 脚本用**相对路径**读 `device.yaml`（`yaml_import()` 把键灌进 `globals()`）→ **必须在脚本所在目录启动**。
+- `ex_version_list` 会自动生成 `0244→0245` / `0245→0244` 交替，`run()` 每轮自己滚动，不用手工改 yaml。
+- 脚本是 `while True: E.one_operation()`，**没有轮数参数**，要停就关窗口/杀进程（但见 5.5.3 的红线）。
+
+### 5.5.3 三条红线（都踩过）
+
+1. **升级进行中绝不重复下发、绝不杀脚本进程**。杀进程 → 平台判"数据流上报，任务被终止"；紧接着再下发 → `处理中，请勿重发`、`OTA远程失败`（实测任务 45407968/45407978）。
+2. **下发前先确认没有进行中的任务**：`get-upgrade-history` 带 `upgrade_status=0`，返回列表为空才发；残留任务用 `POST /api/iot/fore-close-device-ota-task`，body `{"sn":"48DGZ2602J0022","ota_task_result_id":<id>}` 收掉。
+3. **依赖用占位模块绕，不要 pip install**：本机 pip 26.3 + urllib3 1.26.20 组合直接崩（`PoolKey.__new__() got an unexpected keyword argument 'key_proxy_ssl_context'`）。脚本只需 `pytest`（全文件没调用）和 `zlgcan`（CAN 才用），在 `_stubs\` 放两个空模块 + `PYTHONPATH` 指过去即可；占位模块**必须显式给 `__all__`**（`from x import *` 会读它，只给 `__getattr__` 会报 `'NoneType' object is not iterable`）。
+
+### 5.5.4 看状态：用 `status.py` 秒查，别轮询
+
+`559_upgrade\status.py`（随项目脚本一起维护）：一次读完就退出，**不做 `Start-Sleep` 循环**，日志只从尾部 seek 读固定字节（Tee 出来的 `run_*.log` 是 **UTF-16LE**，脚本自动识别）。
+
+```powershell
+python status.py              # 进程 + 脚本日志尾 + RTT 关键行，约 1~4s
+python status.py --platform   # 再加平台任务状态（要有隧道，约 +4s）
+```
+
+**反例（别再做）**：`Start-Sleep 60` + 每轮整读 RTT 日志 / `Select-String` 全文件扫描 —— 大日志越跑越慢，还会被前台超时挪到后台，表现就是"AI 一直卡着不动"。
+
+### 5.5.5 证据速查
+
+```powershell
+# 脚本日志（UTF-16）
+Get-Content <559_upgrade>\run_*.log -Encoding Unicode -Tail 30
+# RTT 侧版本跳变 + OTA 包 md5
+Select-String "F:\QDM559\RTT日志\rtt_*.log" -Pattern "g_OTA_MD5\[0-9\]|OTA30 ECU OVER|ECU version: 0x024"
+```
+
 
 ## 6. 场景对照：什么时候用哪个通道
 
@@ -164,3 +267,4 @@ MODEM VERSION: EC25AUXGAR08A15M1G
 - [`references/RTT抓日志.md`](references/RTT抓日志.md) —— 工具安装/参数/状态字段/启动日志逐字段含义/0 字节排查
 - [`references/烧录与升级包.md`](references/烧录与升级包.md) —— jflash 工程细节、三种包的区别、烧录与校验步骤
 - [`references/日志上报压测与九号平台.md`](references/日志上报压测与九号平台.md) —— V09 脚本流程、平台字段、QDM551 残留清单、隧道验证
+- [`references/平台固件上架与ECU互升级挂测.md`](references/平台固件上架与ECU互升级挂测.md) —— 固件上架接口踩坑全记录、device.yaml 逐项、脚本逆向结论（几处死代码）、挂测实绩时间线、`status.py`
