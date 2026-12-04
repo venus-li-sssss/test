@@ -1,6 +1,6 @@
 ---
 name: qdm559-project
-description: QDM559（九号整车中控板，STM32G0B0 + RT-Thread + EC25-AUX 4G 模组）项目测试知识中枢。用在：QDM559 怎么抓 RTT 日志（日志抓取 v3.10 / 芯片 STM32G0B0CE / 4000kHz / J-Link 8.36）、RTT 抓不到 / 0 字节怎么办、从 RTT 启动日志查版本（ECU version 0x0244、APP 名 002_V01、SN 48DGZ2602J0022、MODEM EC25AUX）、用 JFlash 或 JLink.exe 烧 SteelDustApp.hex（QDM559.jflash、SWD 4000、0x08000000，不擦整片）、版本包里 hex/bin/_ota.bin 怎么选、**九号平台固件上架（V0.2.4.4/V0.2.4.5.bin 命名 + 挂 K21101）+ ECU 0244↔0245 互升级挂测（QDM551平台IOT升级压力_V21 + device.yaml + 可见 CMD 窗口 + status.py 秒查状态）**、日志上报压测脚本 QDM559日志上报压力_V09.py、连九号内网（10.99.80.246 跳板 + paramiko SOCKS5 1080，OpenSSH 7.7 askpass 失效）。触发词：QDM559、RTT、J-Link、JLink、STM32G0B0CE、SteelDustApp、ECU version、fw version、0244、0245、OTA 上架、平台升级、ECU 互升级、挂测、压测、device.yaml、status.py、日志上报、48DGZ、EC25-AUX、EU/AUX 换模组。
+description: QDM559（九号整车中控板，STM32G0B0 + RT-Thread + EC25-AUX 4G 模组）项目测试知识中枢。用在：QDM559 怎么抓 RTT 日志（日志抓取 v3.10 / 芯片 STM32G0B0CE / 4000kHz / J-Link 8.36）、RTT 抓不到 / 0 字节怎么办、从 RTT 启动日志查版本（ECU version 0x0244、APP 名 002_V01、SN 48DGZ2602J0022、MODEM EC25AUX）、用 JFlash 或 JLink.exe 烧 SteelDustApp.hex（QDM559.jflash、SWD 4000、0x08000000，不擦整片）、版本包里 hex/bin/_ota.bin 怎么选、**九号平台固件上架（V0.2.4.4/V0.2.4.5.bin 命名 + 挂 K21101）+ ECU 0244↔0245 互升级挂测（QDM551平台IOT升级压力_V21 + device.yaml + 可见 CMD 窗口 + status.py 秒查状态）**、日志上报压测脚本 QDM559日志上报压力_V09.py、连九号内网（10.99.80.246 跳板 + paramiko SOCKS5 1080，OpenSSH 7.7 askpass 失效）。触发词：QDM559、RTT、J-Link、JLink、STM32G0B0CE、SteelDustApp、ECU version、fw version、0244、0245、OTA 上架、平台升级、ECU 互升级、挂测、压测、device.yaml、status.py、K21104、868244083368683、挂包、判活、CMD乱码、SOCKS、zlgcan、日志上报、48DGZ、EC25-AUX、EU/AUX 换模组。
 ---
 
 # QDM559 项目测试知识
@@ -152,6 +152,15 @@ curl.exe --socks5-hostname 127.0.0.1:1080 -sS -o NUL -w "%{http_code}" https://i
 
 九号 OTA 平台（`iot-test.ninebot.com`）上把两个包都上架，然后用 `QDM551平台IOT升级压力_V21.py` 跑 `0244 ↔ 0245` 自动交替压力。**实测闭环**：0244→0245、0245→0244 各多轮成功，平台 `get-upgrade-history` 显示 `upgrade_status=1`，RTT 侧 `ECU version` 每次跳变、`g_OTA_MD5` 与对应包 md5 一致。
 
+> **2026-12-04 追加实绩（新车型 `K21104` / IMEI `868244083368683`）**
+>
+> - 车型：`K21104`（赛格威越野电摩 Xaber 300 **欧洲版-1**，carModel `SGW8000DGY-E`）；设备 SN `48DJZ2646J0011`、VIN `LTUY36WL7T1000112`、productKey `kBwCVBq4`、ECU PN `Z17GAVN26LBD0019`。
+> - 0244 / 0245 的固件记录（id `40639` / `40640`，file_id `137351` / `137352`，`V0.2.4.4.bin` / `V0.2.4.5.bin`）原来**只挂了 `K21101`**，属漏挂；用 `replace --add-model "kBwCVBq4,K21104"` **追加**（保留 `K21101`，别删了重建），各返回 `edit-firmware-new 1000 成功`。兄弟包 0242/0243 早已挂 `K21101|K21104|K21105`，可作对照。
+> - 验收：`query --vehicle-model-code K21104 --type ECU` 能列出 0242/0243/0244/0245；`firmware-relate-versions "kBwCVBq4,K21104" --version 0244` 返回里含 0244。
+> - 实机 ✅：`upgrade 868244083368683 0245`（任务 `45412266`，19:43）、`rollback 868244083368683 0244`（任务 `45412268`，19:47）均 `upgrade_status=1`；设备最终停在 ECU **0245**。
+> - **CLI 会一直打"任务尚未生成"，别当失败**：那是 helper 轮询历史接口拿不到结果，判据只有 ① `get-upgrade-history` 的 `upgrade_status` ② `query-device` 里的 ECU 版本。
+> - **QDM559 不做包**：平台要的"整包"就是版本 zip 里现成的 `SteelDustApp_ota.bin`（按 §5.5.1 改成 `V0.2.4.X.bin` 再传）。
+
 一句话流程：
 
 1. **上架固件**（两个包都要上，型号挂 `K21101` = Xaber 300 美洲版）
@@ -221,7 +230,54 @@ python status.py --platform   # 再加平台任务状态（要有隧道，约 +4
 
 **反例（别再做）**：`Start-Sleep 60` + 每轮整读 RTT 日志 / `Select-String` 全文件扫描 —— 大日志越跑越慢，还会被前台超时挪到后台，表现就是"AI 一直卡着不动"。
 
-### 5.5.5 证据速查
+### 5.5.5 长跑与判活：不要把"正常执行"当异常（2026-12-04 踩过）
+
+**这个脚本的正常样子**：`while True: one_operation()`，每轮 = 下发升级 → 轮询版本/状态（间隔 60s、单部件 `fota_part_timeout` 600s）→ 统计 → `time.sleep(wait_time=60)`。所以**窗口连续几分钟没有任何新行是正常的**。
+
+判活只看三件（缺一不可，顺序照抄）：
+
+1. 进程在：`Get-CimInstance Win32_Process -Filter "Name='python.exe'"` 里命令行含 `OTA_Stress`；
+2. 业务产物在长：`statistic_log_*.xlsx` 的 mtime 在 10 分钟内更新过（每轮都会写一次，比看日志可靠）；
+3. 平台侧有结果：`get-upgrade-history` 出现新的 `upgrade_status=1` 任务（或设备 ECU 版本跳变）。
+
+| 现象 | 判定 |
+|---|---|
+| 窗口静默 1~3 分钟 | 正常（60s 轮询 + 每轮等 60s） |
+| CLI 打"任务尚未生成" | 正常，以 history 为准 |
+| 平台多出一条成功任务 | 正常且有效 |
+| `statistic_log` 十几分钟不涨 + 栈停在 `time.sleep` 以外 | 真卡死，用 `py-spy dump --pid <pid>` 复核再处理 |
+| 起来就退 / 窗口停在报错 | 依赖或环境问题，见下 |
+
+**跑起来最常见的三个"假卡死"（都是环境，不是脚本逻辑）**：
+
+1. **CMD 中文乱码**：bat 必须存 **GBK+CRLF** + `chcp 936` + `set PYTHONIOENCODING=gbk:replace` + `set PYTHONUNBUFFERED=1`。bat 存 UTF-8 再 `chcp 65001` 必花屏；外部读日志时脚本日志是 GBK，用 UTF-8 读会看到 `�����`（读法问题，别当日志坏了）。
+2. **没装 socks**：CMD 里第一次跑要先 `pip install "requests[socks]"`，否则 `Missing dependencies for SOCKS support`，整个平台流程连不上。代理串用 `socks5h://127.0.0.1:1080`。
+3. **`import_or_install` 现场装依赖 / zlgcan 缺子模块**：`from zlgcan.zlgcan_init import *` 在 pip 版 `zlgcan 0.3.0` 里不存在，脚本的 `import_or_install("zlgcan")` 会把它当缺依赖**现场 pip 装**，网慢就静默几分钟。没 CAN 时改成纯 `import zlgcan` + `try/except` 兜底常量：
+
+```python
+try:
+    import zlgcan
+    from zlgcan.zlgcan_init import *
+except Exception:
+    print("zlgcan 不可用，按无 CAN 模式运行")
+    class _DummyCanType: pass
+    ZCAN_USBCAN2 = 4
+    ZCAN = None
+    ZCAN_Transmit_Data = None
+    ZCAN_TYPE_CAN = 0
+    ZCAN_TYPE_CANFD = 1
+```
+
+兜底常量必须给（类默认参数 `can_type=ZCAN_USBCAN2`、`can_args={"can_type":ZCAN_USBCAN2}` 在模块加载时就要解析名字，整体注释导入会 `NameError`）。自检：`python -c "import runpy;runpy.run_path('OTA_Stress_V21_NoCAN.py', run_name='import_only');print('IMPORT_OK')"`，**10 秒内出 IMPORT_OK** 才算好。
+
+**长跑（10H+）配置**（本机 2026-12-04 已落成）：
+
+- 用 schtasks 拉起（`/sc ONCE /st 23:59 /IT`，Interactive only 才有可见窗口）；任务设置 `ExecutionTimeLimit=PT0S`、`StopIfGoingOnBatteries=false`、`DisallowStartIfOnBatteries=false`。
+- 配一个每 10 分钟的看门狗（pythonw 跑，无窗口）：进程没了就 `schtasks /run` 拉起；进程在但 `statistic_log` 30 分钟不涨只**告警不杀**（可能正在升级中，杀进程会被平台判"数据流上报，任务被终止"）。
+- 桌面**保持登录**（锁屏可以，注销/切用户/关机 = 任务停）；本机电源方案睡眠/休眠都是 0。
+- 要停：`schtasks /end /tn "<任务名>"`，并确认 python 进程真没了，否则会继续下发 OTA。
+
+### 5.5.6 证据速查
 
 ```powershell
 # 脚本日志（UTF-16）
