@@ -135,3 +135,30 @@ Tee 日志自动按 UTF-16LE 解析，`--platform` 才联网查平台。
 **反例（用户明确要求改掉）**：`Start-Sleep 60` + 循环整读 RTT 日志 / `Select-String` 全文件扫描 ——
 日志越大越慢，还会被前台超时挪到后台，表现成"AI 一直卡着不动"。要持续观察就**重复调用 `status.py`**，
 不要在一条命令里等。
+
+## 7. 新车型追加关联（2026-12-04，K21104 / 868244083368683）
+
+背景：同两个包换到**新车型**上跑，平台"可关联版本"里选不到 0244/0245 —— 因为固件记录只挂了老车型 `K21101`（漏挂）。
+
+| 项 | 值 |
+|---|---|
+| 车型 code | `K21104`（赛格威越野电摩 Xaber 300 欧洲版-1，carModel `SGW8000DGY-E`） |
+| 设备 | IMEI `868244083368683`、SN `48DJZ2646J0011`、VIN `LTUY36WL7T1000112`、productKey `kBwCVBq4`、ECU PN `Z17GAVN26LBD0019` |
+| 固件记录 | 0244 = id `40639` / file_id `137351` / `V0.2.4.4.bin`；0245 = id `40640` / file_id `137352` / `V0.2.4.5.bin` |
+| part_code | `Z17H,Z0DK,Z17G`（两个包相同） |
+
+做法（**追加，不是替换**，保留原 `K21101`）：
+
+```powershell
+python ninebot_ota.py replace --id 40639 --add-model "kBwCVBq4,K21104" --dry-run   # 先核对 payload
+python ninebot_ota.py replace --id 40639 --add-model "kBwCVBq4,K21104"             # 返回 edit-firmware-new 1000 成功
+python ninebot_ota.py replace --id 40640 --add-model "kBwCVBq4,K21104"
+```
+
+- 对照：兄弟包 0242（id 38795）/ 0243（id 38799）本来就有 `K21101|K21104|K21105`，说明 0244/0245 属于漏挂而不是平台限制。
+- 验收：`query --vehicle-model-code K21104 --type ECU` 能列出 0242/0243/0244/0245；`firmware-relate-versions "kBwCVBq4,K21104" --version 0244` 结果里含 0244。
+- 实机：`upgrade 868244083368683 0245`（任务 `45412266`）、`rollback 868244083368683 0244`（任务 `45412268`）都 `upgrade_status=1`，设备最终停在 0245。
+
+> **CLI 的 `upgrade` / `rollback` 会一直打"任务尚未生成"**，那不是失败，是 helper 轮询历史接口拿不到；
+> 判据只看 `get-upgrade-history` 的 `upgrade_status` + `query-device` 的设备版本。
+
