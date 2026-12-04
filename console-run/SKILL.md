@@ -162,9 +162,24 @@ if r in (TIMEOUT, NO_TTY):                       # 超时/没交互窗口：按�
 - 提权差异：目标程序若自动提权（如 Ninebot 上位机 `SerialTool.exe`），普通权限的看门狗杀不掉它
   （`taskkill /F` → 拒绝访问 / "There is no running instance"），要把"杀进程"那步也做成提权任务。
 
+**补：CMD 里跑 Python 的三件套（2026-12-04 QDM559 ECU 平台升级挂测踩出来的）**
+
+- **中文不乱码**：bat 存 **GBK+CRLF**、`chcp 936`，并且显式 `set PYTHONIOENCODING=gbk:replace` + `set PYTHONUNBUFFERED=1`。
+  只 `chcp` 不设环境变量时，python 的 `print` 中文照样是方块/乱码；bat 存成 UTF-8 再 `chcp 65001` 会花屏。
+- **内网要走 socks**：CMD 里第一次跑先 `pip install "requests[socks]"`，否则 requests 报
+  `Missing dependencies for SOCKS support`；代理串用 `socks5h://127.0.0.1:1080`（带 `h` 才会在跳板侧解 DNS）。
+- **依赖别在窗口里现装**：脚本若自带 `import_or_install(...)`，缺模块时会现场 pip 装，网慢就是**静默几分钟**——
+  看着和卡死一模一样（这就是"脚本一直卡住不动"最常见的真凶）。依赖事先装好；缺的用 `try/except` + 兜底常量绕，
+  例：没 CAN 时 `zlgcan.zlgcan_init` 导入失败，用 `try/except` 定义 `ZCAN_USBCAN2 / ZCAN_TYPE_CAN / ZCAN_TYPE_CANFD`
+  等常量就行，**不能整体注释掉导入**——类默认参数 `can_type=ZCAN_USBCAN2` 在模块加载时就要解析这个名字，会 `NameError`。
+  自检方式：`python -c "import runpy;runpy.run_path('<脚本>', run_name='import_only');print('IMPORT_OK')"`，
+  必须 10 秒内出 `IMPORT_OK`；如果它开始 pip 下载，说明还在走自动安装。
+
 **必须一起满足的条件**
 
 - 桌面保持**登录 + 不锁屏**（防锁屏 F15 `/interval:30`），睡眠/休眠设 0；注销或切用户 = 任务停。
+- 计划任务本身也要设：`ExecutionTimeLimit=PT0S`（不限时）、`StopIfGoingOnBatteries=false`、`DisallowStartIfOnBatteries=false`
+  （这两个默认是 **true**，台式机无所谓，笔记本一拔电源任务就被停）。
 - 数据落盘：每轮写统计 xlsx、失败落 `fail_log` + 截图；重启只新开文件，不覆盖历史。
 - 失败不要停整夜：`fail_stop_flag=False`，单轮失败记录后继续，次日复盘。
 
@@ -188,6 +203,12 @@ if r in (TIMEOUT, NO_TTY):                       # 超时/没交互窗口：按�
 `Select-String` 扫全文件。日志越大越慢，前台超时后被挪到后台，用户看到的就是「AI 一直卡着不动」。
 
 **口径**：查状态 = **一次性读完就退出**；要持续看，就隔一会儿再调一次，而不是在一条命令里等。
+
+- **不要拿"某一刻没输出"下结论**：压力脚本普遍带 `sleep(60)` 轮询、"等待 60s 执行下一次"、上游接口打"任务尚未生成"，
+  这些都是正常节拍，不是卡死、更不是失败。判活看两样：业务产物（`statistic_log_*.xlsx` 之类）mtime 在长
+  + 平台/设备侧有结果（例：九号 `get-upgrade-history` 的 `upgrade_status=1`）。
+- **要定位真卡死**：`py-spy dump --pid <pid>`（`pip install py-spy`）看栈，正常态会停在 `time.sleep`；
+  确认卡死再处理，**别反复重启脚本**——升级类脚本重发会多出无主任务（实测多出一条 0244→0245）。
 
 ```powershell
 # 好：单次、只看尾部，几秒内返回
