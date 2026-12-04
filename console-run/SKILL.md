@@ -242,6 +242,7 @@ Start-Sleep 60; Select-String <2GB 的 log> -Pattern ...
 
 - `scripts/console_run.py` — 启动器：写 bat → schtasks 拉起 → `start` 弹窗 → 自检日志 → 打印标题/日志路径
 - `scripts/console_tee.py` — 窗口里干活的：跑目标命令，输出同时进窗口与日志；异常/退出码/耗时全部留痕
+- `scripts/soak_watchdog.py` — 长稳看门狗：按命令行关键字判活（自动排除自身）+ 按产物 mtime 判卡死 + `schtasks /run` 重启，退出码 0/10/11
 - `scripts/enumwin.ps1` — 列当前所有可见窗口标题 + pid（查窗口到底弹没弹、叫什么）
 - `scripts/human_gate.py` — 半自动卡点：横幅 + 倒计时（只在实际有时限时显示）+ 单键选择
   （回车/S/M/Q）+ jsonl 留痕 + 卡点时改窗口标题；可 import（`wait_human`）也可命令行
