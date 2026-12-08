@@ -21,6 +21,23 @@ description: '把命令跑在「独立 CMD 窗口」里，像人手双击一样�
                                                           └→ console_tee.py → 目标程序
 ```
 
+## 补充通道：`explorer.exe` 拉起 bat（2026-12-08 实测，可见窗口 + Ctrl+C 正常）
+
+比 schtasks 更省事的第二条通路：**把启动逻辑写成 `启动_xxx.bat`，在 PowerShell 里用 `& explorer.exe "<路径>\启动_xxx.bat"` 拉起**。
+
+```powershell
+& explorer.exe "D:\work\QDM559\脚本\升级脚本\挂测_868244083368683_组合7部件\启动_组合7部件.bat"
+```
+
+实测结论（本机 Windows + 飞书宿主）：
+
+- 新 `cmd` 的父进程是 **`explorer.exe`（桌面 shell）**，不在宿主进程树/Job 里 → 宿主回收不带走它（对照：`Start-Process cmd.exe -ArgumentList "/k ..."` 起来的进程父链是 `Feishu.exe ← Feishu.exe ← msedge.exe`，2026-12-08 05:54 被整棵 TerminateProcess，日志断在半句、无 traceback、无 KeyboardInterrupt、系统日志零事件、uptime 连续）
+- 窗口可见，和人工双击 CMD 一致；`Ctrl+C` 是真正的 `CTRL_C_EVENT`，`time.sleep` 会抛 `KeyboardInterrupt`，打断后窗口留在提示符 —— 这是它相对 schtasks（隐藏窗口 + `start` 再弹窗，Ctrl+C 行为与人工不同）的最大优势
+- bat 必须 GBK + CRLF，每行 `set "VAR=value"` **加引号**：`set VAR=value & set NEXT=...` 会把 `&` 前的空格写进值 → `PYTHONUTF8=0␠` 直接 `Fatal Python error: preconfig_init_utf8_mode`，`HTTP(S)_PROXY=...1080␠` 让脚本"登录"后立刻退出
+- 边界：explorer 父进程仍属于交互式会话 —— **关窗口 / 注销 / 切用户 / 重启会停**（锁屏没事）；要扛注销只有计划任务（"仅在用户登录时运行"才有可见窗口）
+- 判别是否已脱开：`Get-CimInstance Win32_Process -Filter "Name='python.exe'"` 顺 `ParentProcessId` 往上爬，终点是 `explorer.exe` / `wininit.exe` 才算安全，看到宿主进程名就迟早被杀
+
+**怎么选**：人要在屏幕上看进度、需要 Ctrl+C 像人工一样中断 → `explorer.exe` + bat；要求扛注销/重启后自动恢复 → 计划任务（配置里勾"仅在用户登录时运行"才有可见窗口）。
 ## 用法（一条命令）
 
 ```powershell
