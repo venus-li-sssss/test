@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """human_gate.py — 半自动卡点：自动做不了的那一步，停下来让人做。
 
