@@ -1,6 +1,6 @@
-﻿---
+---
 name: console-run
-description: '把命令跑在「独立 CMD 窗口」里，像人手双击一样——窗口不随 AI 对话结束被杀，脚本崩了窗口不关、报错留在屏幕上，输出同时落日志。用在：AI 跑脚本说执行完了但进程跟着对话没了、脚本报错窗口一闪就没/看不到异常、长任务（抓日志、压测、烧录、升级）跑一半被杀、要边跑边看输出、要留运行日志、脚本要给别人双击运行。触发词：独立窗口、新开CMD窗口、窗口不关、闪退、窗口一闪而过、看不到报错、进程被杀、对话结束进程没了、后台跑、detached、pause、start cmd k、日志落盘、脚本给别人用、explorer 拉起、查运行状态、看跑到哪了、进度、是不是卡住了、一直不动、秒查状态、长稳挂测、挂一夜、挂很久、10小时后停了、看门狗、watchdog。（半自动人工卡点 human_gate 已拆到 human-gate skill）'
+description: '首发通道：`& explorer.exe "<启动_xxx.bat>"`（父进程 = explorer，不被宿主回收、Ctrl+C 像人工）；备选 `console_run.py`（schtasks，能扛注销）。把命令跑在「独立 CMD 窗口」里，像人手双击一样——窗口不随 AI 对话结束被杀，脚本崩了窗口不关、报错留在屏幕上，输出同时落日志。用在：AI 跑脚本说执行完了但进程跟着对话没了、脚本报错窗口一闪就没/看不到异常、长任务（抓日志、压测、烧录、升级）跑一半被杀、要边跑边看输出、要留运行日志、脚本要给别人双击运行。触发词：独立窗口、新开CMD窗口、窗口不关、闪退、窗口一闪而过、看不到报错、进程被杀、对话结束进程没了、后台跑、detached、pause、start cmd k、日志落盘、脚本给别人用、explorer 拉起、查运行状态、看跑到哪了、进度、是不是卡住了、一直不动、秒查状态、长稳挂测、挂一夜、挂很久、10小时后停了、看门狗、watchdog。（半自动人工卡点 human_gate 已拆到 human-gate skill）'
 ---
 
 # 独立控制台窗口运行（run like a human，窗口不随对话死）
@@ -13,32 +13,49 @@ description: '把命令跑在「独立 CMD 窗口」里，像人手双击一样�
 | 脚本异常，窗口一闪就没，看不到报错 | 用 `cmd /c` 跑（跑完就关窗）、或 Python 异常后进程退出，窗口没有 `pause` 顶着 |
 | 长任务（抓日志/压测/烧录）跑到一半被杀 | 同上：前台命令有超时，超时即树杀 |
 
-**唯一实测能活过工具调用的通道是「任务计划」**：任务实例由 Task Scheduler 拉起，不在工具调用的进程树里；
-而 schtasks 默认是隐藏窗口，所以在任务里再 `start "" cmd /k <bat>` 弹一个真正的控制台。
+**两条通道，默认用第一条**（都不是靠 `start` / `Start-Process` 原生弹窗）：
 
-```
-工具调用 → schtasks /run → launcher.cmd（隐藏）→ start → cmd /k worker.cmd（可见窗口）
-                                                          └→ console_tee.py → 目标程序
-```
+- **通道一（首选）** `& explorer.exe "<bat>"` → cmd 的父进程是桌面 shell `explorer.exe`，不在宿主进程树里，窗口可见、Ctrl+C 与人工一致。
+- **通道二（备选）** 计划任务 → `schtasks /run` → launcher.cmd（隐藏）→ `start "" cmd /k` → 可见窗口；只有要「注销/重启后自动恢复」才用它。
 
-## 补充通道：`explorer.exe` 拉起 bat（2026-12-08 实测，可见窗口 + Ctrl+C 正常）
+## 通道一（首选）：`explorer.exe` + `启动_xxx.bat`
 
-比 schtasks 更省事的第二条通路：**把启动逻辑写成 `启动_xxx.bat`，在 PowerShell 里用 `& explorer.exe "<路径>\启动_xxx.bat"` 拉起**。
+**默认就用这条。** 脚本写成 `启动_xxx.bat`（GBK + CRLF），PowerShell 里一条命令拉起，窗口即插即用、Ctrl+C 像人工：
 
 ```powershell
 & explorer.exe "D:\work\QDM559\脚本\升级脚本\挂测_868244083368683_组合7部件\启动_组合7部件.bat"
 ```
 
-实测结论（本机 Windows + 飞书宿主）：
+bat 骨架（照抄结构，`set` 一律 `set "VAR=value"` 带引号）：
 
-- 新 `cmd` 的父进程是 **`explorer.exe`（桌面 shell）**，不在宿主进程树/Job 里 → 宿主回收不带走它（对照：`Start-Process cmd.exe -ArgumentList "/k ..."` 起来的进程父链是 `Feishu.exe ← Feishu.exe ← msedge.exe`，2026-12-08 05:54 被整棵 TerminateProcess，日志断在半句、无 traceback、无 KeyboardInterrupt、系统日志零事件、uptime 连续）
-- 窗口可见，和人工双击 CMD 一致；`Ctrl+C` 是真正的 `CTRL_C_EVENT`，`time.sleep` 会抛 `KeyboardInterrupt`，打断后窗口留在提示符 —— 这是它相对 schtasks（隐藏窗口 + `start` 再弹窗，Ctrl+C 行为与人工不同）的最大优势
-- bat 必须 GBK + CRLF，每行 `set "VAR=value"` **加引号**：`set VAR=value & set NEXT=...` 会把 `&` 前的空格写进值 → `PYTHONUTF8=0␠` 直接 `Fatal Python error: preconfig_init_utf8_mode`，`HTTP(S)_PROXY=...1080␠` 让脚本"登录"后立刻退出
-- 边界：explorer 父进程仍属于交互式会话 —— **关窗口 / 注销 / 切用户 / 重启会停**（锁屏没事）；要扛注销只有计划任务（"仅在用户登录时运行"才有可见窗口）
-- 判别是否已脱开：`Get-CimInstance Win32_Process -Filter "Name='python.exe'"` 顺 `ParentProcessId` 往上爬，终点是 `explorer.exe` / `wininit.exe` 才算安全，看到宿主进程名就迟早被杀
+```bat
+@echo off
+chcp 936
+title 挂测_XXX
+cd /d D:\work\...\挂测目录
+set "HTTP_PROXY=socks5h://127.0.0.1:1080"
+set "HTTPS_PROXY=socks5h://127.0.0.1:1080"
+set "NO_PROXY=127.0.0.1,localhost"
+set "PYTHONIOENCODING=gbk:replace"
+set "PYTHONUNBUFFERED=1"
+C:\Users\venus.li\AppData\Local\Programs\Python\Python310\python.exe -u xxx.py
+pause
+```
 
-**怎么选**：人要在屏幕上看进度、需要 Ctrl+C 像人工一样中断 → `explorer.exe` + bat；要求扛注销/重启后自动恢复 → 计划任务（配置里勾"仅在用户登录时运行"才有可见窗口）。
-## 用法（一条命令）
+为什么行（2026-12-08 实测）：
+
+- 新 `cmd` 父进程是 **`explorer.exe`**，不在宿主进程树/Job 里 → 宿主回收带不走。对照：`Start-Process cmd.exe -ArgumentList "/k ..."` 的父链是 `Feishu.exe ← Feishu.exe ← msedge.exe`，05:54 被整棵 TerminateProcess，日志断在半句、无 traceback、无 KeyboardInterrupt、系统日志零事件、uptime 连续。
+- 窗口可见、和人工双击 CMD 完全一致；`Ctrl+C` 是真正的 `CTRL_C_EVENT`，`time.sleep` 抛 `KeyboardInterrupt`，打断后窗口留在提示符。
+- bat 必须 GBK+CRLF，`set VAR=value &` 会把 `&` 前空格写进值 → `PYTHONUTF8=0␠` 直接 `Fatal Python error: preconfig_init_utf8_mode`；代理串同理变 `...1080␠`，登录后立刻退出。`cd /d` 必须写在 `chcp` 之前。
+- 编码：936 窗口下 `PYTHONIOENCODING=gbk:replace`；要 UTF-8 就用 `chcp 65001` + `PYTHONIOENCODING=utf-8`，两者别混。
+- 边界：explorer 父进程仍在交互式会话 —— **关窗口 / 注销 / 切用户 / 重启会停**（锁屏没事）。
+- 判别已脱开宿主：`Get-CimInstance Win32_Process -Filter "Name='python.exe'"` 顺 `ParentProcessId` 往上爬，终点是 `explorer.exe` / `wininit.exe` 才算安全。
+
+**什么时候换通道二**：要求"注销/重启后自动恢复"、无人值守整夜且不接受关窗口就停 —— 那才用 schtasks（窗口需在任务里再 `start` 一次才可见）。
+
+## 通道二（备选）：`console_run.py`（schtasks 拉起，能扛注销）
+
+只在需要「注销/重启后还能自恢复」时用：写 bat → schtasks 注册并立即运行 → 任务里再 `start "" cmd /k` 弹可见窗口 → 自检日志。`--bat` 只生成 bat 不启动，生成出来的 bat 同样可以用通道一 `& explorer.exe "<bat>"` 拉。
 
 ```powershell
 python <skill目录>\scripts\console_run.py --title "抓日志" --log-dir D:\logs -- python D:\work\capture.py COM29
@@ -71,8 +88,7 @@ taskkill /fi "WINDOWTITLE eq 抓日志*"          # 关掉它
 带卡点的脚本仍需用本 skill 的 `console_run.py` 起窗口，否则 `human_gate` 会判 `no_tty`（exit 6）直接跳过。
 ## 四条硬规矩
 
-1. **长任务不要直接前台跑**：超过 ~30 秒的（抓日志、压测、烧录、升级、批量循环）一律走 `console_run.py`。
-   否则超时一到就是树杀，前面全白干。
+1. **长任务不要直接前台跑**：超过 ~30 秒的（抓日志、压测、烧录、升级、批量循环）走通道一 `& explorer.exe "<bat>"`（要扛注销才上通道二）。前台跑超时一到就是树杀，前面全白干。
 2. **一定要有日志**：窗口能被人关、能被误点、能被系统回收，日志文件在才是证据。默认 `D:\logs`，想换就 `--log-dir`。
 3. **给人用的脚本出成 `.bat`**：`--bat D:\run_me.bat`，对方双击即可，窗口跑完停在 `pause` 上等人看完。
 
@@ -84,10 +100,8 @@ taskkill /fi "WINDOWTITLE eq 抓日志*"          # 关掉它
 **三条硬口径**
 
 1. **必须弹可见 CMD 窗口**：这类压测人要实时看压力数据、进度、报错，静默跑等于没法判断，出问题也没有现场。
-2. **必须用 schtasks 拉起**（`console_run.py` 或自建计划任务）。`Start-Process` / `start` / `CREATE_NEW_CONSOLE`
-   都挂在调用它的会话进程树上，会话一回收就是整棵树被杀——实测在 **10.005H** 处被收，日志停在「等待30s」、
-   无 traceback、机器也没重启，看着像"自己停了"。schtasks 拉起的实例父进程是 svchost，跟会话无关。
-3. **必须配看门狗**。schtasks 只解决"不被 AI 会话杀"，解决不了脚本崩、界面卡死、串口被占。
+2. **必须脱离宿主进程树**：首选 `& explorer.exe "<bat>"`（父进程 = explorer，窗口可见、Ctrl+C 与人工一致）；只有要「注销/重启后自恢复」才上 schtasks（父进程 svchost，但窗口得在任务里再 `start` 一次才可见）。`Start-Process` / `start` / `CREATE_NEW_CONSOLE` 都挂在调用方进程树上——实测 **10.005H** 被整棵杀，日志停在「等待30s」、无 traceback、机器没重启。
+3. **必须配看门狗**。explorer / schtasks 只解决"不被 AI 会话杀"，解决不了脚本崩、界面卡死、串口被占。
    每 10 分钟判活：进程在不在 + 业务产物有没有在长；掉了就重启，卡死就杀掉重来。
 
 **看门狗要点**
@@ -163,7 +177,7 @@ Start-Sleep 60; Select-String <2GB 的 log> -Pattern ...
 ## 踩过的坑（复现过，别再来一遍）
 
 1. **`start` 救不了你**：`start "" cmd /k ...`、`os.startfile(...)`、`subprocess.Popen(..., CREATE_NEW_CONSOLE)`
-   在工具调用结束时都会被回收（实测 `start notepad` 的 notepad 也活不过那次调用）。必须走 schtasks。
+   在工具调用结束时都会被回收（实测 `start notepad` 的 notepad 也活不过那次调用）。解药是 `& explorer.exe "<bat>"`（父进程变 explorer）；schtasks 只在要扛注销时用。
 2. **schtasks 拉的进程默认无可见窗口**：任务里必须再 `start "" cmd /k <bat>` 才有窗口；
    只 `cmd /c survive.cmd` 是能活（marker 一直在写）但你什么也看不见。
 3. **bat 必须按 GBK(ANSI) 写**：cmd 解析 bat 用系统 ANSI 代码页，写 UTF-8 会让里面的中文变成乱码指令。
@@ -194,16 +208,13 @@ Start-Sleep 60; Select-String <2GB 的 log> -Pattern ...
 
 > 人工卡点的脚本（human_gate.py / demo_human_gate.py）、它的自检与踩坑都在 **human-gate** skill 里。
 
-## 自检（改完脚本后跑一遍）
+## 自检（30 秒版）
 
 ```powershell
-# 1) 造个会崩的脚本
+# 1) 造个会崩的脚本，并给它配一个 explorer 用的 bat（python 指向 boom.py）
 python -c "print('ok'); raise RuntimeError('boom')" > %TEMP%\boom.py
-# 2) 用本 skill 起窗口
-python <skill目录>\scripts\console_run.py --title TEST_BOOM -- python %TEMP%\boom.py
-# 3) 验证：屏幕上有窗口、日志里有 traceback、窗口停在 pause 没关
-type D:\logs\boom_*.log
-powershell -NoProfile -ExecutionPolicy Bypass -File <skill目录>\scripts\enumwin.ps1 | findstr TEST_BOOM
+# 2) 通道一拉起
+& explorer.exe "%TEMP%\boom.bat"
 ```
 
-三条都成立才算过：**窗口可见 / 日志有 traceback / 窗口没关且进程还在**。
+过 = **屏幕上有窗口且停在 pause** / **`%TEMP%\boom.log` 里有 traceback** / **Ctrl+C 能打断回到提示符**。通道二（console_run.py）自检同理，日志看 `D:\logs\boom_*.log`。
