@@ -17,7 +17,7 @@ description: '唯一通道：`& explorer.exe "<启动_xxx.bat>"`（父进程 = e
 
 ## 通道（唯一）：`explorer.exe` + `启动_xxx.bat`
 
-**默认就用这条。** 脚本写成 `启动_xxx.bat`（GBK + CRLF），PowerShell 里一条命令拉起，窗口即插即用、Ctrl+C 像人工：
+**就这一条，没有备选。** 脚本写成 `启动_xxx.bat`（GBK + CRLF），PowerShell 里一条命令拉起，窗口即插即用、Ctrl+C 像人工：
 
 ```powershell
 & explorer.exe "D:\work\QDM559\脚本\升级脚本\挂测_868244083368683_组合7部件\启动_组合7部件.bat"
@@ -53,6 +53,7 @@ pause
 
 需要「停下来等人按键 / 目视确认 / 插拔线缆」的步骤（`human_gate.py`：大纲 + 一步一屏、回车/N/S/M/Q 出口、`--answer` 非交互分支、jsonl 留痕）已拆到独立 skill **`human-gate`**（`test/human-gate`）。本 skill 只负责「把窗口弹起来、跑命令、落日志、扛长跑」。
 带卡点的脚本必须用 `& explorer.exe "<bat>"` 起窗口（前台/IDE 里跑），否则 `human_gate` 会判 `no_tty`（exit 6）直接跳过。
+
 ## 四条硬规矩
 
 1. **长任务不要直接前台跑**：超过 ~30 秒的（抓日志、压测、烧录、升级、批量循环）走 `& explorer.exe "<bat>"`。前台跑超时一到就是树杀，前面全白干。
