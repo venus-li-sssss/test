@@ -1,12 +1,12 @@
-﻿---
+---
 name: human-gate
 description: '半自动人工卡点：自动做不了的那一步（按 AUTO 键、插拔线缆、坐上坐垫、目视氛围灯/听提示音、扫码、断电重上电）不报错也不静默跳过，而是卡在独立 CMD 窗口里等人——先给大纲（几步 + 每步一句话），再一步一屏（做 / 看），出口 回车=符合 / N=不符合 / S=跳过整条 / M=转人工接手 / Q=中止；前置检查按 F 不满足则本组跳过（组 critical 整轮中止，避免假 PASS）。每次卡点写 <日志>.human.jsonl（case/kind/choice/steps/failed_steps/waited）。pytest 的 fd 级捕获会吞 stdout → force 模式直接写 CONOUT$ + msvcrt 读键，不加 -s 也能等人。用在：测试步骤必须人工确认/按键/插拔、auto-test 的 spec.manual 与 precheck、压测中要人看着屏幕按确认。触发词：半自动、人工介入、需要人工、按AUTO、按AUTO键、卡住等人、等人操作、提示人工、跳过这条用例、skip case、转人工、人工接手、handoff、人工卡点、human_gate、一步一屏、前置检查、条件不满足跳过。'
 ---
 
 # 半自动人工卡点（human_gate）
 
-> 本 skill 只管「停下等人」这一半；**把窗口弹起来、跑命令、落日志**是 `console-run` skill 的事（`console_run.py`）。
-> 带人工卡点的脚本必须经 `console_run.py` 起窗口或双击生成的 bat，否则 `human_gate` 检测到 stdin 不是终端会直接 `no_tty`（exit 6，等于全跳过）。
+> 本 skill 只管「停下等人」这一半；**弹窗口、跑命令、落日志**归 `console-run` skill，通道只有一个：`& explorer.exe "<启动_xxx.bat>"`。
+> 带卡点的脚本必须在 explorer 拉起的可见 CMD 里跑（或人双击 bat），否则 `human_gate` 检测到 stdin 不是终端会直接 `no_tty`（exit 6，等于全跳过）——IDE、前台直跑、隐藏窗口都不行。
 ## 半自动：做不了的那一步，停下来等人（`human_gate.py`）
 
 **口径（2026-12-02 定）**：能自动的全自动；**做不了的那一步不要报错、不要静默跳过**，
@@ -36,14 +36,14 @@ description: '半自动人工卡点：自动做不了的那一步（按 AUTO 键
 ```
 
 ```
-python <skill目录>\scripts\console_run.py --title "QDM562 FCT" -- python D:\work\run_cases.py
+& explorer.exe "D:\work\<挂测目录>\启动_QDM562_FCT.bat"
         └─ 窗口里跑到某条 case ─→ human_gate 横幅 ─→ 人按 AUTO ─→ 回车继续
 ```
 
 单独演示一个卡点（在窗口里跑，别在前台跑）：
 
 ```powershell
-python <skill目录>\scripts\console_run.py --title 卡点演示 -- python -c "import sys;sys.path.insert(0,r'<skill目录>\scripts');from human_gate import wait_human;print(wait_human('按下设备上的 AUTO 键',case='TC-012',limit=30))"
+& explorer.exe "<工作目录>\启动_卡点演示.bat"   # bat 里：chcp 936 + cd /d + set HUMAN_GATE_RECORD + python demo_human_gate.py + pause
 ```
 
 **脚本里怎么用**（推荐 import，比调命令行稳）：
@@ -81,7 +81,7 @@ if r in (TIMEOUT, NO_TTY):                       # 超时/没交互窗口：按�
 
 - 卡点时**窗口标题会自动变成 `… ◀ 等待人工`**，任务栏一眼能找到该按的那个窗口（结束后自动改回去）。
 - 倒计时**每秒只重画一行**，日志不会被刷成几百行；无时限时显示 `已等 Ns` 而不是倒计时。
-- 记录文件：`<日志文件>.human.jsonl`（`console_run.py` 会自动注入 `HUMAN_GATE_RECORD` 环境变量），
+- 记录文件：`<日志文件>.human.jsonl`（bat 里自己 `set "HUMAN_GATE_RECORD=<日志路径>.human.jsonl"`，human_gate 读这个变量；不设就不写），
   一行一条 `{ts, case, todo, limit, choice, waited}`，事后统计"这条用例是人工做的还是跳过的"全靠它。
 - **被框架包着跑（pytest / allure）时传 `force=True`**：pytest 的 fd 级捕获会把普通 stdout 吞掉，
   `force` 模式直接写 `CONOUT$` + 用 msvcrt 读键 —— 所以不加 `-s` 也能等人（详见「踩过的坑 13」）。
@@ -96,19 +96,19 @@ if r in (TIMEOUT, NO_TTY):                       # 超时/没交互窗口：按�
 ## 配套文件
 
 - `scripts/human_gate.py` — 半自动卡点：横幅 + 倒计时（只在实际有时限时显示）+ 单键选择（回车/N/S/M/Q）+ jsonl 留痕 + 卡点时改窗口标题；可 import（`wait_human`）也可命令行
-- `scripts/demo_human_gate.py` — 演示：前两步自动、第三步卡人按 AUTO，用 `console-run` 的 `console_run.py` 起窗口跑
+- `scripts/demo_human_gate.py` — 演示：前两步自动、第三步卡人按 AUTO；要窗口就用 explorer 拉一个跑它的 bat（前台直跑会判 no_tty）
 
 ## 踩坑（human_gate 专属）
 
 10. **pytest 里用 `human_gate` 必须加 `-s`**（旧写法）：pytest 默认把 stdin 换成假对象，`msvcrt` 读不到键 → 卡点立刻判 `no_tty` 退出码 6（等于全跳过）。命令写成 `python -m pytest -s ...`。
-11. **不在窗口里跑 = 等不了人**：检测到 stdin 不是终端会直接返回 `no_tty`（exit 6 并提示），不会傻等。所以带人工卡点的脚本**必须**经 `console_run.py` 起窗口，或双击生成的 bat。
+11. **不在窗口里跑 = 等不了人**：检测到 stdin 不是终端会直接返回 `no_tty`（exit 6 并提示），不会傻等。所以带人工卡点的脚本**必须**用 `& explorer.exe "<bat>"` 或人双击 bat 起窗口。
 13. **在 pytest / 别的框架里跑卡点，必须 `force=True`，而且只能写 `CONOUT$`**：pytest 默认 `capture=fd`，会把 fd 1 用 dup2 重定向到临时文件——连 `sys.__stdout__` 都被吞；`force=True` 只写 `sys.__stdout__` 时横幅一行都看不见。正解是 `open("CONOUT$", "w", ...)`（已内置，按 `GetConsoleOutputCP()` 选编码：65001→utf-8 / 936→gbk），按键走 `msvcrt` 直接读控制台，不依赖 stdin，所以 `python -m pytest`（**不加 `-s`**）也能等人。注意 `CONOUT$` 绕过 fd 1，横幅**只上屏、不进 tee 日志**——日志里靠调用方打 `[human_gate] 需要人工：…` 留痕，jsonl 里也有 `choice/waited`。
 
 ## 自检
 
 ```powershell
-# 真窗口：横幅出来、标题变「等待人工」、按回车继续
-python scripts\demo_human_gate.py
+# 真窗口：写个 bat（python 指向 demo_human_gate.py）用 explorer 拉起 → 看横幅/标题变「等待人工」/按回车继续
+& explorer.exe "<工作目录>\启动_卡点演示.bat"
 # 非交互分支：出口码对不对（0/2/3/4/5/6）
 python scripts\human_gate.py --answer ok
 ```
