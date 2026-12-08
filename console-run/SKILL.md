@@ -30,13 +30,18 @@ bat 骨架（照抄结构，`set` 一律 `set "VAR=value"` 带引号）：
 chcp 936
 title 挂测_XXX
 cd /d D:\work\...\挂测目录
-set "HTTP_PROXY=socks5h://127.0.0.1:1080"
-set "HTTPS_PROXY=socks5h://127.0.0.1:1080"
-set "NO_PROXY=127.0.0.1,localhost"
 set "PYTHONIOENCODING=gbk:replace"
 set "PYTHONUNBUFFERED=1"
 C:\Users\venus.li\AppData\Local\Programs\Python\Python310\python.exe -u xxx.py
 pause
+```
+
+代理**不是必备项**：只有这个脚本要访问九号内网（`iot-test.ninebot.com` 这类，且本机无直连）时才加下面三行；普通抓日志、烧录、本地升级一律**不设**，设了反而把本机流量全绕进隧道。
+
+```bat
+set "HTTP_PROXY=socks5h://127.0.0.1:1080"
+set "HTTPS_PROXY=socks5h://127.0.0.1:1080"
+set "NO_PROXY=127.0.0.1,localhost"
 ```
 
 为什么行（2026-12-08 实测）：
@@ -85,7 +90,7 @@ pause
 
 - **中文不乱码**：bat 存 **GBK+CRLF**、`chcp 936`，并且显式 `set PYTHONIOENCODING=gbk:replace` + `set PYTHONUNBUFFERED=1`。
   只 `chcp` 不设环境变量时，python 的 `print` 中文照样是方块/乱码；bat 存成 UTF-8 再 `chcp 65001` 会花屏。
-- **内网要走 socks**：CMD 里第一次跑先 `pip install "requests[socks]"`，否则 requests 报
+- **只有连九号内网才走 socks**（普通任务别设）：这种情况下 CMD 里第一次跑先 `pip install "requests[socks]"`，否则 requests 报
   `Missing dependencies for SOCKS support`；代理串用 `socks5h://127.0.0.1:1080`（带 `h` 才会在跳板侧解 DNS）。
 - **依赖别在窗口里现装**：脚本若自带 `import_or_install(...)`，缺模块时会现场 pip 装，网慢就是**静默几分钟**——
   看着和卡死一模一样（这就是"脚本一直卡住不动"最常见的真凶）。依赖事先装好；缺的用 `try/except` + 兜底常量绕，
