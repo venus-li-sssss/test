@@ -1,6 +1,6 @@
 ---
 name: qdisk-quectel
-version: 1.0.0
+version: 1.1.0
 description: 移远网盘 (Quectel Netdisk / qdisk.quectel.com) 下载工具。把网盘中的文件或整个目录下载到本地指定位置。触发词：移远网盘、Quectel网盘、qdisk、下载网盘、网盘下载。
 type: tool
 ---
@@ -8,7 +8,8 @@ type: tool
 # 移远网盘下载工具 (qdisk-quectel)
 
 通过 `qdisk.quectel.com` 的 REST 接口，把网盘里的文件 / 文件夹下载到本地任意目录。
-无需手动处理登录时的 RSA 加密 —— 认证走 `refresh_token` 换取 `access_token` 的流程，脚本会自动续期并缓存。
+无需手动处理登录时的 RSA 加密 —— 首次用本地保存的账号密码（或手动贴 refresh_token）登录，之后脚本自动续期。
+注意：**access_token 本身短时效（实测约 1-2 小时），没有长期缓存 token 这回事**——过期时脚本会自动用本地凭据重新登录，对使用者无感。
 
 ## 适用场景
 - “把移远网盘里某个目录下载到 D:/xxx”
@@ -31,13 +32,21 @@ python qdisk.py auth --set-cred
 ```
 脚本会把账号密码用 **Windows DPAPI** 加密后存到 `~/.qdisk-quectel/.cred.dpapi.json`（只有本机、当前 Windows 用户能解密，非明文；不要拷到别的机器）。
 **换电脑或换 Windows 用户后，各自再执行一次 `auth --set-cred` 即可**：旧机器的凭据带不过来（DPAPI 绑机器+用户），这是安全特性；没凭据时脚本只给指引、不会崩。
-之后 access_token 过期、或 refresh_token 失效时，脚本会**自动用该凭据重新登录**，无需任何人工操作。
+之后 access_token 过期（约 1-2 小时）、或 refresh_token 失效时，脚本会**自动用该凭据重新登录**，无需任何人工操作。
 相关命令：
 ```
 python qdisk.py auth --status        # 查看本地凭据与令牌状态
 python qdisk.py auth --login         # 用已保存的凭据立即登录一次
 python qdisk.py auth --clear-cred    # 清除本地保存的账号密码
 ```
+
+#### 账号密码 RSA 登录铁律（2026-12-10 实测坑，自己写登录代码必读）
+1. **账号逐字复制、大小写敏感**：各站点账号不同，禁止用 Windows 用户名 / git email / 小写化推导，禁止跨站共用。
+2. **密码 RSA 填充是 PKCS#1 v1.5 加密（00 02 + 随机非零字节）**：写成签名填充（00 01）必挂。
+3. **密文进表单必须 urlencode**：base64 里的 `+` 会被后端当空格，这就是"RSA 时好时坏"的真因。
+4. **登录表单必带**：`auth_type=rsa_area`、`scope=ui`、`client_id/client_secret=quectel`、`terminal:web`、`devicesn`。
+5. **返回 400 ≠ 密码错**：先调一次 `mfa-open/check` 再下结论；连续反复试错会把账号锁 10 分钟。
+6. **凭据只存本机**（DPAPI 加密的 `~/.qdisk-quectel/.cred.dpapi.json`），绝不写进 skill 目录、仓库或任何会被同步/上传的地方。
 
 ### 方式 B：手动贴令牌（不保存密码）
 登录网盘网页版后，打开浏览器 DevTools → Application → Cookies，找到：
