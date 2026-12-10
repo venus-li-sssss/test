@@ -86,7 +86,7 @@ python <skill目录>/scripts/gen_catalog.py       # 重建 references/catalog.md
 ## ④ 命中后怎么处理
 
 1. **`skills[]` 非空** → 该功能有现成 GitHub skill。按 ⑧ 加载并执行，**不要自己重写逻辑**。
-2. **【铁律·禁浏览器】前缀卡（2026-12-10 用户口径）** → desc 以`【铁律·禁浏览器】`开头的卡片：该系统的**所有操作一律走 `skills[]` 挂的 skill 的 API，禁止开浏览器爬页面 / 模拟 web 操作**；需要登录的**一律账号密码换 token（skill 自动，token 缓存复用），绝不许浏览器手动登录取 cookie/token**；`url` 仅给人点。已改卡：飞书云盘 / 移远网盘 / 移远软件资源中心 / 工时系统 / 智能项目管理平台 / 移远会议 / JIRA系统 / 修改点系统 / 九号平台。
+2. **【铁律·禁浏览器】前缀卡（2026-12-10 用户口径）** → desc 以`【铁律·禁浏览器】`开头的卡片：该系统的**所有操作一律走 `skills[]` 挂的 skill 的 API，禁止开浏览器爬页面 / 模拟 web 操作**；需要登录的**一律用本地保存的账号密码换 token（skill 本身不含任何凭据；token 短时效约 1-2 小时，过期就用本地账号密码重登，没有长期缓存 token 这回事——2026-12-10 用户纠错，旧口径"缓存约30天"作废），绝不许浏览器手动登录取 cookie/token**；`url` 仅给人点。已改卡：飞书云盘 / 移远网盘 / 移远软件资源中心 / 工时系统 / 智能项目管理平台 / 移远会议 / JIRA系统 / 修改点系统 / 九号平台。
 3. **`skills[]` 为空、description 含"未实现/占位/需人工"** → 如实告诉用户没自动化，给 `url` 让其手动做，**不要假装能做**。
 4. **`skills[]` 为空，是文档/网盘/系统链接** → 资料入口：
    - 飞书 wiki / drive / base：用 `feishu-docs` 读正文/查表，用 `feishu-software-download` 下文件（这也是 API，禁浏览器）；
@@ -360,6 +360,9 @@ python scripts/audit_cards.py --json       # 机器可读
   移远软件资源中心 `f5444a18`、工时系统 `e989a057`、智能项目管理平台 `14386aba`、移远会议 `532fd435`、JIRA系统 `bb882148`、修改点系统 `a7ff6573`、
   九号平台 `ed6f49a3`（410/500）。口径：已做成 skill 的系统，操作一律走 API、禁止浏览器爬页面；需要登录的一律账号密码换 token（脚本自动缓存）、
   禁止 web 手动登录；url 仅给人点。已固化进 ④ 第 2 条与 ⑤ 第一条。desc 写法范本在 `scripts/write_desc_files.py`（UTF-8 `--desc-file`）。
+  **同日（晚）用户纠错**：上一版把 qdisk 卡旧口径「token 缓存约30天」带进了新 desc——作废。正解：**skill 本身不含账号密码，账号密码只存本地
+  （qdisk=`~/.quectel/credentials.json`，ikotek 系=`~/.ikotek/account.json`）；token 短时效约 1-2 小时，过期就用本地账号密码重登，没有长期缓存这回事**。
+  已改：移远网盘 desc+skills[]（493/500）、工时系统、智能项目管理平台三卡，④⑤ 口径同步修正。教训：**别把卡片 desc 里的历史口径当事实搬进新文案**，写登录机制前先跟用户核对。
   ⚠️ **本次踩坑：`skill_repo.py push` 的 `--exclude` 只认相对 local_dir 的前缀**（要写 `scripts/config.local.json`，不能带目录名前缀），
   写错不报错、照样上传 → 首推把含 token 的 config.local.json 传上公开仓库（commit 158fa22fac），已 rm 删除（3d13ccc6bc）并清理杂物文件；
   **git 历史里仍有该 token，需轮换导航 token**。另：helper 脚本、payload 中间产物要放 skill 目录外或明确 exclude，push 前必须 dry-run 逐行核对清单。
