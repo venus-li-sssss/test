@@ -1,1 +1,0 @@
-【铁律·禁浏览器】创建/修改/提交/撤销工时全走 quectel-workhours 的 API，考勤算工时走 quectel-attendance；登录=账号密码换 token（凭据 ~/.ikotek/account.json，token 自动缓存续期），绝不许浏览器手动登录拿 cookie/token。url 仅给人看。工时数值由考勤按双班次规则算出。
