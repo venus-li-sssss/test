@@ -360,6 +360,9 @@ python scripts/audit_cards.py --json       # 机器可读
   移远软件资源中心 `f5444a18`、工时系统 `e989a057`、智能项目管理平台 `14386aba`、移远会议 `532fd435`、JIRA系统 `bb882148`、修改点系统 `a7ff6573`、
   九号平台 `ed6f49a3`（410/500）。口径：已做成 skill 的系统，操作一律走 API、禁止浏览器爬页面；需要登录的一律账号密码换 token（脚本自动缓存）、
   禁止 web 手动登录；url 仅给人点。已固化进 ④ 第 2 条与 ⑤ 第一条。desc 写法范本在 `scripts/write_desc_files.py`（UTF-8 `--desc-file`）。
+  ⚠️ **本次踩坑：`skill_repo.py push` 的 `--exclude` 只认相对 local_dir 的前缀**（要写 `scripts/config.local.json`，不能带目录名前缀），
+  写错不报错、照样上传 → 首推把含 token 的 config.local.json 传上公开仓库（commit 158fa22fac），已 rm 删除（3d13ccc6bc）并清理杂物文件；
+  **git 历史里仍有该 token，需轮换导航 token**。另：helper 脚本、payload 中间产物要放 skill 目录外或明确 exclude，push 前必须 dry-run 逐行核对清单。
 
 - **2026-12-10**：新增**「智能项目管理平台」**卡片（`14386aba-8cff-42d3-bfac-969ad7e44af8`，
   分类 公司官网，url=SSO 登录链接）。教训：**第一版只建了裸 url 卡片、没挂 skill，被用户打回**
