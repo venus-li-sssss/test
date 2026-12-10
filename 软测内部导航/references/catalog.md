@@ -1,9 +1,9 @@
-# 导航目录快照（2026-11-27）
+# 导航目录快照（2026-12-10）
 
 > 静态快照，仅供快速了解全貌。**实时状态以 `python scripts/nav.py <关键词>` 为准**；写入（增删改）前用 `cat list` / `link list` 取 id。
 > 图例：✅ 已有 GitHub skill 可自动化；🔗 仅链接（文档/系统，无 skill）；🚧 占位/未实现。
 
-## 测试环境搭建（9 条）
+## 测试环境搭建（10 条）
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
@@ -16,13 +16,14 @@
 | CAN日志抓取 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E6%97%A5%E5%BF%97%E6%8A%93%E5%8F%96 -- 串口 / J-Link RTT / RTK 差分日志抓取，输出带 ms 时间戳 .log + summary |
 | 日志抓取 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E6%97%A5%E5%BF%97%E6%8A%93%E5%8F%96 -- 串口 / J-Link RTT / CAN(ZLG) / RTK 差分日志抓取，输出带 ms 时间戳 .log + summary<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/Dh9WfeMqqlw99adyXMJclf9Mngg -- 资源·日志抓取 v3.10 云盘目录：日志抓取.exe / 串口日志抓取.exe(旧名同版本) / README / 源码 / zlgcan.zip(解压到 exe 同级=开 CAN)；exe 只能放 C 盘运行 |
 | 做升级包 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E5%81%9A%E5%8C%85 -- FOTA 升级包制作：全量包/差分包/最小系统包，config 自动生成 + 产物自检<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/HVQwfjtCGlXh85dBLhmcIPtWnBf -- 资源·做包工具与官方文档：adiff.exe / FBFMake_CF_V1.6-150.exe / config 与 config_app 模板 / fbfmake*.bat / 说明 PDF，缺工具从这里下（工具只能放纯 ASCII 路径） |
+| 抓取模组日志 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://github.com/venus-li-sssss/test/tree/main/%E6%97%A5%E5%BF%97%E6%8A%93%E5%8F%96 -- 日志抓取：抓模组串口/日志口输出（配合本目录上位机用，输出带 ms 时间戳 .log）<br>https://quectel.feishu.cn/drive/folder/AsBPfhqgDl0KlCdwviVcL78Wnog -- 资源·抓取模组日志云盘目录：CATStudio_V3_0_1_76.7z（展讯/ASR 上位机，含 vcredist_x86.exe）/ CATStudio安装说明.txt / QWinLog_V2.3(1).zip（高通） |
 
-## 测试相关（13 条）
+## 测试相关（15 条）
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
 | 日志分析-skill | ✅ | https://github.com/venus-li-sssss/test/tree/main/log-analysis -- 设备日志/脚本日志分析：定位问题、还原执行流程 |
-| 测试用例生成 | ✅ | https://github.com/venus-li-sssss/test/tree/main/test-generation-api -- 输入需求文档 → 分模块建任务、轮询取用例、导出 Excel/CSV（testcase_gen.py，需配 token） |
+| 测试用例生成 | ✅ | https://github.com/venus-li-sssss/test/tree/main/test-generation-api -- 输入需求文档/协议表 → 分模块建任务、轮询取用例；导出用例 Excel（12 列产测模板，与网页下载一致）+ 测试框架 .xmind 模块结构。token 已内置在脚本 BUILTIN_TOKEN 里，开箱即用、无需配置 |
 | JIRA系统 | ✅ | https://github.com/venus-li-sssss/test/tree/main/jira-data-access -- JQL 查询、建单、改单、传附件（默认只看 ST-BUG 且未关闭） |
 | 内部报告生成 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E7%89%88%E6%9C%AC%E7%B3%BB%E7%BB%9F%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A%E7%94%9F%E6%88%90 -- 输入用例+JIRA+压力+路测数据 → 输出系统测试报告 docx/xlsx<br>https://github.com/venus-li-sssss/test/tree/main/%E8%B7%AF%E6%B5%8B%E5%85%A8%E6%B5%81%E7%A8%8B -- 输入设备/高精度 NMEA → 轨迹对比 KML + 截图 + CEP 表 + 路测报告<br>https://github.com/venus-li-sssss/test/tree/main/changelist2xlsx -- 修改点系统导入/导出、自动新增测试用例<br>https://github.com/venus-li-sssss/test/tree/main/jira-data-access -- JQL 查询、建单、改单、传附件（默认只看 ST-BUG 且未关闭）<br>https://github.com/venus-li-sssss/test/tree/main/%E5%86%85%E9%83%A8%E6%8A%A5%E5%91%8A%E8%BD%AC%E9%82%AE%E4%BB%B6%E8%8D%89%E7%A8%BF -- 经「内部报告转邮件草稿」：报告→邮件草稿：拿上一版邮件 HTML 改造、建 reply-all、传附件、回读校验 |
 | 内部报告转邮件草稿 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E5%86%85%E9%83%A8%E6%8A%A5%E5%91%8A%E8%BD%AC%E9%82%AE%E4%BB%B6%E8%8D%89%E7%A8%BF -- 报告→邮件草稿：拿上一版邮件 HTML 改造、建 reply-all、传附件、回读校验 |
@@ -34,15 +35,18 @@
 | Windows桌面自动化 | ✅ | https://github.com/venus-li-sssss/test/tree/main/windows-uiautomation -- Windows桌面UIA自动化：控件dump/状态判定/点击重试/独占串口交接，附可复用脚本 |
 | 压力脚本编写 | ✅ | https://github.com/venus-li-sssss/test/tree/main/pressure-test -- 压测脚本总入口：基础类→超类→流程→主循环 四层架构 + 子技能路由表<br>https://github.com/venus-li-sssss/test/tree/main/pressure-test/pressure-test-generator -- 生成脚本骨架与 device.yaml（generate_script.py / generate_yaml.py）<br>https://github.com/venus-li-sssss/test/tree/main/pressure-test/pressure-test-framework -- 超类组合、流程模板、主循环、ReTry、统计与状态码口径<br>https://github.com/venus-li-sssss/test/tree/main/pressure-test/pressure-test-uiautomator -- Android APP UI 压测（uiautomator2 相对定位、组合指令、retry）<br>https://github.com/venus-li-sssss/test/tree/main/pressure-test/pressure-test-webui -- Web UI 压测（Selenium/Playwright 多定位策略、截图取证）<br>https://quectel.feishu.cn/drive/folder/I8qnfDCJilWIdhdesFYcM4gMnlf -- 经「压测脚本网盘」：资源·压测脚本云盘根目录。找脚本路径=产品线(Tracker/两轮车/CPE-MIFI/Aiot) → 项目(QDM562/QDC538/…) → 脚本类型目录(<项目>_<分支>_<功能>，如 QDM562_主分支_上位机升级压测)。每个脚本目录里固定有四样：脚本.py、device.yaml、功能脚本索引.md、测试环境搭建.md(可选)<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「压测脚本网盘」：经「飞书云盘」：按关键词搜/下文件，也可 tree --folder <token> 按目录列表定位脚本目录（免扫码）<br>https://github.com/venus-li-sssss/test/tree/main/pressure-test -- 经「压测脚本网盘」：没有现成脚本时，用它生成压测脚本骨架（开关机/找网/继电器等） |
 | 基类编写 | ✅ | https://github.com/venus-li-sssss/test/tree/main/pressure-test/pressure-test-bases -- 基础类模板：Serial / CAN(ZLG) / CMD 窗口 / AT / Jlink-RTT / Relay / File / Platform API + 超类组合示例 + 日志规范<br>https://github.com/venus-li-sssss/test/tree/main/super-client -- 组合模式超类：平台客户端 cookie/token 管理、自动续期、接口超时重试<br>https://github.com/venus-li-sssss/test/tree/main/api-class-generator -- HAR/接口文档 → Python API 类（requests + session），平台类底座<br>https://github.com/venus-li-sssss/test/tree/main/account-login-skill -- 账号登录型类的写法：凭证不进仓库、自动续期、MFA 处理<br>https://github.com/venus-li-sssss/test/tree/main/pressure-test/pressure-test-bases -- 资源·基础类模板目录本身：模板代码块 + 超类组合 + 注意事项（AI 常漏看卡片 url 就是目录，故再留一条） |
+| 独立窗口跑脚本 | ✅ | https://github.com/venus-li-sssss/test/tree/main/console-run -- explorer.exe 拉起 bat（父进程=explorer，不被宿主回收、Ctrl+C 像人工）+ console_tee 落日志 + 结束停在 pause（bat 骨架与踩坑见 SKILL.md）<br>https://github.com/venus-li-sssss/test/tree/main/console-run -- 同目录资源：console_tee.py / enumwin.ps1 / soak_watchdog.py（重启改用 explorer 拉起）；旧 console_run.py 已停用仅供备查 |
+| 半自动人工卡点 | ✅ | https://github.com/venus-li-sssss/test/tree/main/human-gate -- human_gate.py：大纲+一步一屏 / action·verdict·precheck / 前置 F / 转人工 M / jsonl 留痕；必须在 explorer 拉起的窗口里跑，否则 no_tty（exit 6）<br>https://github.com/venus-li-sssss/test/tree/main/human-gate -- 同目录资源：human_gate.py / demo_human_gate.py + SKILL.md（界面示例、CONOUT$ 绕过 pytest 捕获、no_tty 坑）；窗口起法见 console-run |
 
-## 项目信息（2 条）
+## 项目信息（3 条）
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
 | QDM562 项目知识 | ✅ | https://github.com/venus-li-sssss/test/tree/main/flash-tools -- 烧录执行层：aboot/adownload 命令与「客户信息区 customer_fs/ext_flash 不烧」规则（references/aboot-flash.md）<br>https://github.com/venus-li-sssss/test/tree/main/qdm562-project -- QDM562 项目知识：认串口（哪个 COM 是什么口）、DUMP 三连配置与 YMODEM 导出（§1.2）、上位机升级压测、查 GNSS 版本号 Build19128/27526、抓日志判活、免锁屏与踩坑清单<br>https://github.com/venus-li-sssss/test/tree/main/dump-log-export -- DUMP 日志导出（YMODEM 接收端）：自动认 Dump Debug Port（COM 号会变）、一键收 dump 全部 bin 并列出文件；内含 QDM562 实测口径（约 15 个 bin / 4.6MB / 6-7 分钟）与踩坑（PermissionError 不影响文件、占口先杀进程） |
+| QDM559 项目知识 | ✅ | https://github.com/venus-li-sssss/test/tree/main/qdm559-project -- QDM559 项目知识：RTT 抓取（芯片 STM32G0B0CE / 4000kHz / 通道 0）与 0 字节排查、启动日志逐字段版本口径、JFlash 工程与 hex/bin/_ota 三种包、boot 被整片擦除后的恢复、日志上报压测 QDM551 残留清单、九号隧道 10.99.80.207<br>https://github.com/venus-li-sssss/test/tree/main/qdisk-quectel -- 移远网盘取包：refresh_token 续期、目录解析与下载签名 API；QDM559 包根路径 部门文件/IKOTEK/Project/ODM Project Files/SWE/external/MOB/QDM559/STM32G0B0/（boot、app/TEMP、app/sw build、selftest、fct） |
 | 项目信息总表（云盒/中控） | 🔗 | 项目分类多维表格【项目分类】云盒/中控：后续新项目信息统一记录在这里，每个项目一个子页。 |
 
-## 资源（11 条）
+## 资源（13 条）
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
@@ -51,18 +55,20 @@
 | 移远软件资源中心 | ✅ | https://github.com/venus-li-sssss/test/tree/main/toolhub-software -- 移远软件资源中心下载 skill：移远 SSO 账号自动登录（密码 RSA 加密、凭据外置）、按关键词搜资源、查版本、下载最新或指定版本到本地、支持断点续传 |
 | 通用模组文档 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/Clp9fJVVJlkPhnd9RkLcKcqbnYc -- 资源·通用模组指令手册与硬件文档（与卡片地址同一目录） |
 | 基础软件下载 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文 |
-| 移远网盘 | ✅ | https://github.com/venus-li-sssss/test/tree/main/qdisk-quectel -- 移远网盘(qdisk) 浏览/下载版本与数据<br>https://qdisk.quectel.com/company/list?lang=zh-CN -- 资源·移远网盘入口，版本/项目数据在 部门文件/IKOTEK/Project/ODM Project Files/SWE/external/MOB |
+| 移远网盘 | ✅ | https://github.com/venus-li-sssss/test/tree/main/qdisk-quectel -- 移远网盘(qdisk) 浏览/下载版本与数据，开箱即用；登录过期自动走 qdisk_auth.py（账号逐字大小写、填充 00 02、密文必 urlencode、带 rsa_area；公钥 md5 cd73d381a0 未轮换；token 约 30 天）<br>https://qdisk.quectel.com/company/list?lang=zh-CN -- 资源·移远网盘入口，版本/项目数据在 部门文件/IKOTEK/Project/ODM Project Files/SWE/external/MOB |
 | 远程服务器工具 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-docs -- 飞书云文档/知识库/多维表格读写：读正文、查表、按字段过滤、导 CSV/JSON（机器人身份，免扫码） |
 | 飞书云盘 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文 |
 | 压测脚本网盘 | ✅ | https://quectel.feishu.cn/drive/folder/I8qnfDCJilWIdhdesFYcM4gMnlf -- 资源·压测脚本云盘根目录。找脚本路径=产品线(Tracker/两轮车/CPE-MIFI/Aiot) → 项目(QDM562/QDC538/…) → 脚本类型目录(<项目>_<分支>_<功能>，如 QDM562_主分支_上位机升级压测)。每个脚本目录里固定有四样：脚本.py、device.yaml、功能脚本索引.md、测试环境搭建.md(可选)<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜/下文件，也可 tree --folder <token> 按目录列表定位脚本目录（免扫码）<br>https://github.com/venus-li-sssss/test/tree/main/pressure-test -- 没有现成脚本时，用它生成压测脚本骨架（开关机/找网/继电器等） |
 | excel插入图片或者对象 | 🔗 | excel的插件，安装后可以通过ctrl+Q插入图片或者对象，用于测试的时候放截图到excel |
 | 升级包 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜/下升级包，也可 tree --folder <token> 按目录列<br>https://github.com/venus-li-sssss/test/tree/main/%E5%81%9A%E5%8C%85 -- 做升级包：全量包(app整包)/差分包(含回滚)/最小系统包，config 按 partition.bin 自动生成 + 产物自检<br>https://quectel.feishu.cn/drive/folder/TqwAf5NvelKDNvd8quMcyECbnlh -- 资源·升级包云盘根目录（与本卡地址同一目录）：项目 → 差分包/全量包 → .bin |
+| 部门加载器安装 | ✅ | https://github.com/venus-li-sssss/test/tree/main/dept-loader-dispatch -- 三端分发：说「安装加载器」→ 判当前端（豆包/WorkBuddy/QuecAgent）→ 转交该端安装包按它自己的步骤装；判不出端就问用户，不许三端齐装<br>https://github.com/venus-li-sssss/test/tree/main/dept-loader-dispatch -- 资源·安装包目录本身（与卡片地址同一目录）：Doubao/Workbuddy/Quecagent 三个 installer zip + README + 分发 SKILL.md，AI 可直接下载解压后安装 |
+| USB驱动 | ✅ | https://quectel.feishu.cn/drive/folder/HydJfsyH0lCggodOfqMcoL3enid -- 资源·USB 驱动目录：高通usb驱动 / LTE&5G_USB_Driver_V2.2.3 / ASR 系列 Win10&Win 驱动 / ECM_RNDIS_V1.0.12 / QuecPython / tap-windows / EC200U<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文 |
 
 ## 流程（0 条）
 
 （空分类）
 
-## 软测内部飞书知识库（12 条）
+## 软测内部飞书知识库（13 条）
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
@@ -78,13 +84,15 @@
 | 样机管理库 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-docs -- 飞书云文档/知识库/多维表格读写：读正文、查表、按字段过滤、导 CSV/JSON（机器人身份，免扫码） |
 | 团队架构 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-docs -- 飞书云文档/知识库/多维表格读写：读正文、查表、按字段过滤、导 CSV/JSON（机器人身份，免扫码） |
 | 物资管理 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-docs -- 飞书云文档/知识库/多维表格读写：读正文、查表、按字段过滤、导 CSV/JSON（机器人身份，免扫码） |
+| 测试经验知识库 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-docs -- 飞书云文档/知识库/多维表格读写：读正文、查表、按字段过滤、导 CSV/JSON（机器人身份，免扫码） |
 
-## 公司官网（6 条）
+## 公司官网（7 条）
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
 | 移远学院 | 🔗 |  |
 | EIP官网 | 🔗 | 公司网页的导航页面 |
+| 智能项目管理平台 | ✅ | https://github.com/venus-li-sssss/test/tree/main/ikotek-smartproject -- 智能项目管理平台查询：项目检索/任务/需求/成员/硬测/试产/会议/飞书群（SSO RSA 两步登录） |
 | 绩效系统 | 🔗 | 绩效系统 |
 | 移远社区 | 🔗 | 移远社区，公司内部论坛 |
 | 移远会议 | ✅ | https://github.com/venus-li-sssss/test/tree/main/qmeeting-rooms -- 查/订/取消会议室，能出会议室与导航图片 |

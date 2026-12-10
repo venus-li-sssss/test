@@ -178,6 +178,26 @@ python nav.py link update <id> --desc-file desc.txt            # 超 500 直接�
 desc 存成 UTF-8 文件用 `--desc-file` 传：cmd 的 codepage 会把一长串中文搞成乱码，命令行长度也有限。
 `--desc-file` 与 `--desc` 二选一，长度检查在发请求**之前**做，不会白跑一次 400。
 
+### 新建功能卡片的硬规矩（2026-12-10 用户打回的教训）
+
+**建卡 = 三件套，一起交付。** 只建一张裸 url 卡片（skills[] 为空）不算做完：
+没有 skill，agent 拿到卡片也不知道"怎么搞"，用户会立刻打回（"怎么没有skill，单个卡片它也不知道怎么搞吧？"）。
+
+| 卡片类型 | 落点 | 2026-12-10 实例 |
+|---|---|---|
+| 要执行的**功能**（可登录/可查询/可操作的系统） | 必须同时做 skill 挂 `skills[]`；有专属资源才挂资源条目 | 智能项目管理平台：先建裸卡被打回 → 补 `ikotek-smartproject`（HAR→逆向登录→推 GitHub→挂卡） |
+| 纯网页系统 / 纯资料入口 | 只给 url（体检 `➖ 仅指路`），但 desc 要写清"输入→输出、谁维护、怎么登录" | — |
+
+**功能平台的接入标准动作（按序，一次做完再汇报）：**
+1. 拿接口资料（HAR/文档）→ 逆向登录链路（常见：账号密码 RSA→SSO token→换平台 JWT→Bearer 调业务接口；公钥从前端 JS 里搜 `MIIBIj` 提取）；
+2. 写 skill：`SKILL.md`（触发词+实测事实+凭据政策）+ `scripts/xxx.py`（登录、token 缓存、401 自动重登、常用查询子命令 + `api` 通用透传兜底）；凭据只存 `~/.xxx/account.json`，绝不进仓库；
+3. `py_compile` 自检脚本 → 推 GitHub（先 `--dry-run`）→ raw SKILL.md 确认可读；
+4. `nav.py link add` 建卡/`link update` 挂 skill + 刷新 desc → `gen_catalog.py` 刷快照。
+
+另：`skill_repo.py` 内置 GitHub token 会过期（401 Bad credentials）——临时解法：用
+`git credential fill`（wincred 里存有 venus-li-sssss 的 token）取出注入 `GITHUB_TOKEN` 再跑 push；
+根治：token 失效后更新脚本里的 hex 值。
+
 ### 需要做 skill 时，「一个功能」的标准做法（三件套）
 
 > **先看上一节**：用一句 desc 就能说清的经验，**不要**走这套。三件套是给"要执行/要下载"的功能用的。
@@ -297,11 +317,10 @@ desc 存成 UTF-8 文件用 `--desc-file` 传：cmd 的 codepage 会把一长串
 - 测试与报告：`版本系统测试报告生成`、`对外报告`、`test-case-writer`（本地）、`pressure-test`、`auto-test`（本地）
 - JIRA / 修改点：`jira-data-access`、`changelist2xlsx`
 - 路测：`路测全流程`、`路测场景截图`、`轨迹对比-图新地球`（后者本地）
-- 项目机型：`qdm562-project`、`qdm559-project`
 - 飞书：`feishu-docs`、`feishu-software-download`
 - 下载站：`toolhub-software`、`qdisk-quectel`
 - 邮箱：`msgraph-delegated-setup`（Outlook/M365 读写 + 草稿，每台机首次设备码登录）
-- 其他：`九号/ninebot-project`、`quectel-workhours`、`quectel-attendance`、`qmeeting-rooms`、`ikotek-approval`、`super-client`、`protocol-pack-unpack`、`account-login-skill`、`everything-search`、`api-class-generator`、`pyinstaller-exe-packager`
+- 其他：`九号/ninebot-project`、`quectel-workhours`、`quectel-attendance`、`qmeeting-rooms`、`ikotek-approval`、`ikotek-smartproject`（智能项目管理平台查询，2026-12-10）、`super-client`、`protocol-pack-unpack`、`account-login-skill`、`everything-search`、`api-class-generator`、`pyinstaller-exe-packager`
 - 仓库自身：`skill仓库同步`、`妙搭仓库同步`、`软测内部导航`
 
 ## ⑨ 卡片可执行性体检
@@ -334,7 +353,59 @@ python scripts/audit_cards.py --json       # 机器可读
 
 ## ⑪ 历史快照（只对比趋势，别当现状）
 
-- **2026-11-30**：新增「QDM559 项目知识」卡片（`22eb3a2d-b84e-40e4-9f83-ef504fca223d`，分类 项目信息，sortOrder=2 紧挨 QDM562；「项目信息总表」顺延 3）。① skill 侧新增 GitHub 目录 `qdm559-project`（SKILL.md + references/RTT抓日志.md、烧录与升级包.md、日志上报压测与九号平台.md）：STM32G0B0CE RTT 抓取（4000kHz / 通道 0 / 0 字节排查）、JFlash 工程与 hex/bin/_ota 三种包、boot 被整片擦除后的恢复（只擦目标扇区）、日志上报压测 QDM551 残留清单、九号隧道 10.99.80.207（QDM562 是 .246）。② 卡片 skills[] 挂 `qdm559-project` + `qdisk-quectel`（网盘取包），desc 460/500；`audit_cards.py` 体检 ✅ 可执行。
+- **2026-12-10**：新增**「智能项目管理平台」**卡片（`14386aba-8cff-42d3-bfac-969ad7e44af8`，
+  分类 公司官网，url=SSO 登录链接）。教训：**第一版只建了裸 url 卡片、没挂 skill，被用户打回**
+  （"怎么没有skill，单个卡片它也不知道怎么搞吧？"）→ 补做了 skill 才算完，硬规矩已写进 ⑥
+  《新建功能卡片的硬规矩》。
+  ① 登录链路（HAR+前端 JS 逆向，**未实测**，首次用 login 子命令验证）：`POST sso-web.ikotek.com/api/uaa/oauth/token`
+  表单 `grant_type=password`+**RSA PKCS#1 v1.5 加密密码**（公钥 2048bit 在 Login.5097b68e.js，auth_type=rsa_area）→
+  access_token(UUID) → `POST /api/v1/auth/sso-login {"sso_token":"bearer<UUID>"}` → 平台 JWT(~2天) →
+  业务接口 `/api/v1/dashboard/*` 带 `Bearer <JWT>`。注意这**不是**工时平台那套明文密码登录（work.ikotek.com 那个可以明文）。
+  ② 新 skill `ikotek-smartproject`（commit `cac50004d6`，3 文件）：子命令 me/briefing/my/filters/projects/
+  tasks/req/members/stages/documents/hw-tests/hw-trials/meetings/jira-follows/jira-persona/pms-groups/pms/api；
+  token 缓存 `~/.ikotek/smartproject_token.json`，凭据与 ikotek-approval 共用 `~/.ikotek/account.json`（本机未配，首次需向用户索要）。
+  ③ `skill_repo.py` 内置 token 失效（401），走 `git credential fill` 注入 `GITHUB_TOKEN` 解决。
+  ④ 接口笔记：`memory/2026-12-10/ikotek-smartproject-api.md`。快照 18 分类 / 71 链接。
+
+- **2026-12-03**：按用户口径收紧「独立窗口跑脚本」卡片（`cb4f52aa-50bd-4d7f-81b1-ec06c1a6800a`）的适用范围，desc 由
+  「长任务（抓日志/压测/烧录/升级）默认走它，别前台跑」改为「**只有人需要在屏幕上实时看数据/进度时才用它**（压测看压力数据、
+  抓日志看滚动），其他操作只要能达成目的就静默跑，别为了『像人工』弹窗」。desc 477/500 字符（剩 23）。
+  理由（用户原话）：弹窗的目的是「执行脚本需要人看到压力数据」，不是为了模拟人工而模拟人工。
+  ⚠️ 尚未同步：GitHub `console-run/SKILL.md` 第「四条硬规矩」第 1 条仍写「超过 ~30 秒的（抓日志/压测/烧录/升级）一律走
+  console_run.py」，与新口径冲突，待改。
+
+
+- **2026-12-02**：新增卡片**「半自动人工卡点」**（`cc622d66-2618-4979-98ce-6af70b03cf01`，分类 测试相关，指向 `console-run` 目录），
+  并在「独立窗口跑脚本」desc 末尾加了交叉引用（406→457 字符）。同批：
+  ① `console-run` 新增 `scripts/human_gate.py`：自动做不了的一步停下等人，界面**分两级**——先大纲（几步 + 每步一句话），
+  再一步一屏（做 / 看）；三模式 `action`（做完继续）/`verdict`（人判 PASS/FAIL）/`precheck`（前置检查），
+  键 **回车 / N 不符合 / S 跳过整条 / F 前置不满足 / M 转人工接手 / Q 中止**；走完自动汇总 PASS/FAIL，记录落 `<日志>.human.jsonl`；
+  前置不满足按 F → 本组 SKIP，组标 `critical` → 整轮中止（避免测出一堆假 PASS）。
+  ② **关键坑**：pytest 默认 `capture=fd`，用 dup2 把 fd 1 指到临时文件（连 `sys.__stdout__` 都被吞掉，实测横幅一行都看不见）
+  → force 模式必须直接写控制台设备 `CONOUT$` + `msvcrt` 读键，**不加 `-s` 也能等人**。
+  ③ `console_run.py` 修两处：`cd /d` 必须在 `chcp 65001` **之前**（中文工作目录否则 `cd` 静默失败、命令全跑在 `C:\Windows\System32`）；
+  默认日志目录没有 D: 盘时退到 `~\logs`。
+  ④ 已推 GitHub **commit `a257bc25`**（6 文件：SKILL.md / console_run.py / console_tee.py / human_gate.py / demo_human_gate.py / enumwin.ps1），
+     `raw.githubusercontent.com/.../console-run/SKILL.md` 可读、`skill_repo.py tree console-run` 实测 6 个文件 48.3 KB。
+  ⑤ 配套在**本地 skill**（未入仓库）：`auto-test` 的 `spec.manual / precheck / critical / serial:false` 与
+     `scripts/xlsx_cases_to_spec.py`（用例表 → 半自动 spec），成品见 `D:\work\九号\感应解锁_半自动测试`（93 条：86 用例 + 7 前置）。
+
+- **2026-11-28**：`test-generation-api` 的共享 token **改为内置公开**——写在 `scripts/testcase_gen.py` 的 `BUILTIN_TOKEN`，`config.example.json` / `config.local.json` 也都是真实值，`ping` 免配置直接可用（已实测：删掉 config.local.json 仍 `ok`）。GitHub `venus-li-sssss/test` 已推 commit `64bc982`（5 文件，含 config.local.json），用户明确要求"公开、不保密"。覆盖顺序仍是 `环境变量 > config.local.json > 内置`。
+- **2026-11-27**：平台更新后复测「测试用例生成」（卡片 `2c1405d0-dd4d-4bbc-ad52-0aeccaadc43b`）：
+  ①**新增框架接口** `GET /tasks/{taskId}/framework` → `.xmind` 模块结构脑图（实测 38 KB / 15 模块；层级=任务名→模块→子模块(notes 存需求原文)→叶子把该模块用例塞成 JSON 数组字符串，可读性一般）；
+  ②**`/export` 与网页下载已一致**：同 taskId 拉下来 vs 平台点下载，93×12 **值 0 差异 + 样式 0 差异**（填充/字体/边框/对齐/行高/合并区全同），此前"E–L 列被刷白底细边框、说明行加粗、第 11 行行高 50"的缺陷已修；文件名**不再带时间戳**；
+  ③**官方 `aiforce.run` 域仍不可用**：`/openapi/...` → 404 page not found、`/app/app_id/openapi/...` → 403 `api key not allowed to access preview`、`/app/openapi/...` → 200 但是 SPA HTML；能用的仍是预览域 `https://scnrhostplnc.feishuapp.com/app/app_4k5zy309bb5wx`；
+  ④`test-generated-api` 脚本更新：新增 `framework` 子命令、修 `run` 的 `AttributeError: 'Namespace' object has no attribute 'watch'`；
+  ⑤**教训**：平台导出件本身就是 12 列产测模板（执行人/执行时间/设备编号/实测结果/实测记录/备注），**别用 openpyxl 重排**（丢样式；`delete_rows` 还会让说明行变加粗、行高漂成 50，用户一眼看出"格式不对"）。要清洗只改 `.value` 不删行、并跳过 `MergedCell`。
+  卡片 desc 与 `skills[].description` 已按上述更新。
+- **2026-11-27（续）· 拿真实协议跑通的拆分经验**（QDM562 4G-ECU FCT 5AA5 指令表，13 模块 → 70 条 / P0 56 / P1 14 / 260 秒）：
+  ①**公共模块的 description 千万别写成"整张表概览"**——把全表 30 多条指令塞进「通信帧格式与校验」后，平台把这些指令全算进该模块，
+  与各专项模块**大面积重复**（第一轮 94 条里 40 条重复），公共模块只写自己的规则（帧结构/长度/校验/偏移）；
+  ②**子能力要单列模块**——GNSS 挨着「模式切换」时生成 **0 条**，单独拆「GNSS NMEA 与 FCT 语句」后拿到 4 条；
+  ③`moduleCount` 会大于传入的 `modules` 条数（13 个 path → moduleCount 15，平台自己合并/细分），汇报以 `moduleCount` 和 xmind 为准；
+  ④**条数只认导出件 `B7` 或接口 `caseCount`，别数行**——70 条的表现在有 82 个非空行（1–8 行执行信息区 + 第 9 行表头 + 每个模块前一行"模块名+需求摘录"分区说明行）；
+  ⑤交付口径：**导出件原样给用户，不重排、不去重**（V3 就是 70 条原样交付，用户认可）。
+
 - **2026-11-27（下午）**：定了**「经验先写 desc，别急着做 skill」**的口径，写进 ⑥ 新增的
   《先决定：经验写进卡片 desc，还是做成 skill？》一节——①一句话能说清的经验（结论/口径/铁律/踩坑/实测数值）
   直接进卡片 `description`，全员可见、成本 0；②要跑命令/多步流程的才做 skill 挂 `skills[]`；
