@@ -363,6 +363,13 @@ python scripts/audit_cards.py --json       # 机器可读
 
 ## ⑪ 历史快照（只对比趋势，别当现状）
 
+- **2026-12-10（夜二）· 口径"写在了正文却没人看"**：用户问"共享导航页面-skill 有怎么写吗？怎么每次都不是这样"——根因：
+  SKILL.md 正文里口径再多，**来改导航的 agent 往往只看「共享导航页面-skill」卡片数据，不读 500 行正文**。
+  修复：把维护硬规矩直接写进该卡 desc（313 字）+ skills[] 条目——①动手前必读 SKILL.md 全文，不许凭感觉调接口；
+  ②功能卡 desc 只是大概介绍、细节归 skill、>350 字符=放错地方；③--desc-file + dry-run、上限 500；
+  ④API 禁浏览器；⑤改完 gen_catalog + push GitHub。教训：**口径要放在"执行者必经之路"上（卡片入口），只放正文等于没写**。
+  另：GitHub raw 有 CDN 缓存（几分钟），push 后验证要用 API blob（如 check_blob.py 的办法），别被 raw 旧缓存骗。
+
 - **2026-12-10（夜）· 功能卡 desc 瘦身（第三次纠偏）**：用户明确"功能卡片 desc 只是大概介绍，实际使用看 skill，正常不会超字数"。
   执行：qdisk-quectel/SKILL.md 补《账号密码 RSA 登录铁律》6 条 + token 时效改为"约1-2小时、脚本自动重登"（put 单文件更新，commit 712f4bfc4b，
   version 1.0.0→1.1.0；凭据位置以 skill 实际为准 = DPAPI 的 ~/.qdisk-quectel/.cred.dpapi.json，卡片旧口径 ~/.quectel/credentials.json 作废）；
