@@ -200,6 +200,14 @@ desc 存成 UTF-8 文件用 `--desc-file` 传：cmd 的 codepage 会把一长串
 `git credential fill`（wincred 里存有 venus-li-sssss 的 token）取出注入 `GITHUB_TOKEN` 再跑 push；
 根治：token 失效后更新脚本里的 hex 值。
 
+### 功能卡 desc = 大概介绍，细节归 skill 正文（2026-12-10 用户口径，第三次纠偏）
+
+**功能卡片的 description 只是大概介绍，实际使用看 skill 本身（SKILL.md），正常来说不会超字数。**
+desc 逼近 500（>350 就算）= 写错地方了，不是该精简措辞，而是**把细节挪进对应 skill 的 SKILL.md**。
+desc 只留：一句话「输入→输出」+ 已做成 skill（目录名）+ 铁律级一句话提醒（如【铁律·禁浏览器】）+ 个别不写就会出事的数值。
+反面教材（本 skill 自己犯过）：把 qdisk 登录铁律①-⑤、RSA 填充、urlencode 全塞进卡片 desc（493/500）——已瘦身到 217，
+细节挪进 `qdisk-quectel/SKILL.md`《账号密码 RSA 登录铁律》（commit 712f4bfc4b）。写 desc 前先问：这句话是「介绍」还是「操作细节」？细节一律进 skill。
+
 ### 需要做 skill 时，「一个功能」的标准做法（三件套）
 
 > **先看上一节**：用一句 desc 就能说清的经验，**不要**走这套。三件套是给"要执行/要下载"的功能用的。
@@ -354,6 +362,12 @@ python scripts/audit_cards.py --json       # 机器可读
 换机器时复制 `config.example.json` 填 token 即可。**token 不进仓库**（`config.local.json` 在 `.gitignore`；push 记得 `--exclude`，见 ⑥）。
 
 ## ⑪ 历史快照（只对比趋势，别当现状）
+
+- **2026-12-10（夜）· 功能卡 desc 瘦身（第三次纠偏）**：用户明确"功能卡片 desc 只是大概介绍，实际使用看 skill，正常不会超字数"。
+  执行：qdisk-quectel/SKILL.md 补《账号密码 RSA 登录铁律》6 条 + token 时效改为"约1-2小时、脚本自动重登"（put 单文件更新，commit 712f4bfc4b，
+  version 1.0.0→1.1.0；凭据位置以 skill 实际为准 = DPAPI 的 ~/.qdisk-quectel/.cred.dpapi.json，卡片旧口径 ~/.quectel/credentials.json 作废）；
+  导航卡瘦身：移远网盘 493→217（desc+skills[] 条目）、九号平台 410→282（现网口径/页面细节在 ninebot-project skill，NFC COM121 一句保留——
+  该细节不在 skill 里，属压测工程知识）。口径已固化进 ⑥ 新增《功能卡 desc = 大概介绍，细节归 skill 正文》：desc>350 字符=细节放错地方，挪 skill。
 
 - **2026-12-10（晚）·「禁浏览器」口径上线**：用户投诉"明明写的 API，AI 非要 web 控制；明明账号密码能换 token，AI 非要 web 登录" → 给 9 张卡 desc 统一加
   **【铁律·禁浏览器】**前缀（`link update --desc-file`，dry-run 量长后提交，全部 ≤500）：飞书云盘 `d3081e38`、移远网盘 `0a1f5011`（463/500）、
