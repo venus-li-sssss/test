@@ -1,1 +1,0 @@
-[{"url": "https://github.com/venus-li-sssss/test/tree/main/test-generation-api", "description": "输入需求文档 → 分模块建任务、轮询取用例；导出用例 Excel（12 列产测模板，与网页下载逐格一致）+ 测试框架 .xmind 模块结构（testcase_gen.py：export / framework 子命令，需配 token）"}]
