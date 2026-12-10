@@ -86,14 +86,16 @@ python <skill目录>/scripts/gen_catalog.py       # 重建 references/catalog.md
 ## ④ 命中后怎么处理
 
 1. **`skills[]` 非空** → 该功能有现成 GitHub skill。按 ⑧ 加载并执行，**不要自己重写逻辑**。
-2. **`skills[]` 为空、description 含"未实现/占位/需人工"** → 如实告诉用户没自动化，给 `url` 让其手动做，**不要假装能做**。
-3. **`skills[]` 为空，是文档/网盘/系统链接** → 资料入口：
-   - 飞书 wiki / drive / base：用 `feishu-docs` 读正文/查表，用 `feishu-software-download` 下文件；
+2. **【铁律·禁浏览器】前缀卡（2026-12-10 用户口径）** → desc 以`【铁律·禁浏览器】`开头的卡片：该系统的**所有操作一律走 `skills[]` 挂的 skill 的 API，禁止开浏览器爬页面 / 模拟 web 操作**；需要登录的**一律账号密码换 token（skill 自动，token 缓存复用），绝不许浏览器手动登录取 cookie/token**；`url` 仅给人点。已改卡：飞书云盘 / 移远网盘 / 移远软件资源中心 / 工时系统 / 智能项目管理平台 / 移远会议 / JIRA系统 / 修改点系统 / 九号平台。
+3. **`skills[]` 为空、description 含"未实现/占位/需人工"** → 如实告诉用户没自动化，给 `url` 让其手动做，**不要假装能做**。
+4. **`skills[]` 为空，是文档/网盘/系统链接** → 资料入口：
+   - 飞书 wiki / drive / base：用 `feishu-docs` 读正文/查表，用 `feishu-software-download` 下文件（这也是 API，禁浏览器）；
    - 其他内网系统（ticket.ikotek、smod、qdisk、BPM、QHR…）：给 url，或用浏览器（通常已有 SSO 登录态）。
-4. **没搜到** → 换更短关键词 → `--cats` 看分类 → 仍没有就告诉用户"暂未收录"，并主动问要不要加进去（这就是 ⑥）。
+5. **没搜到** → 换更短关键词 → `--cats` 看分类 → 仍没有就告诉用户"暂未收录"，并主动问要不要加进去（这就是 ⑥）。
 
 ## ⑤ AI 常犯的漏判（写下来防复发）
 
+- **desc 明明写了"API / 已做成 skill"，却还开浏览器去 web 控制该系统；或需要登录时跑去浏览器手动登录取 token** → 2026-12-10 用户点名投诉的铁律级漏判。凡 desc 以`【铁律·禁浏览器】`开头（或挂了 API 型 skill 的系统），一律 skill API + 账号密码换 token，见 ④ 第 2 条。
 - 用户说"**怎么刷**""**这个包怎么进去**"，却要求用户先说出"Aboot/FreqChip"才肯查 → 应按意图映射。
 - 认为"这是内部系统，AI 访问不了" → 卡片常常已经挂了 skill，能直接跑。
 - 只回答"不知道/没有"，没跑过 `nav.py` → 至少搜一次再说没有。
@@ -352,6 +354,12 @@ python scripts/audit_cards.py --json       # 机器可读
 换机器时复制 `config.example.json` 填 token 即可。**token 不进仓库**（`config.local.json` 在 `.gitignore`；push 记得 `--exclude`，见 ⑥）。
 
 ## ⑪ 历史快照（只对比趋势，别当现状）
+
+- **2026-12-10（晚）·「禁浏览器」口径上线**：用户投诉"明明写的 API，AI 非要 web 控制；明明账号密码能换 token，AI 非要 web 登录" → 给 9 张卡 desc 统一加
+  **【铁律·禁浏览器】**前缀（`link update --desc-file`，dry-run 量长后提交，全部 ≤500）：飞书云盘 `d3081e38`、移远网盘 `0a1f5011`（463/500）、
+  移远软件资源中心 `f5444a18`、工时系统 `e989a057`、智能项目管理平台 `14386aba`、移远会议 `532fd435`、JIRA系统 `bb882148`、修改点系统 `a7ff6573`、
+  九号平台 `ed6f49a3`（410/500）。口径：已做成 skill 的系统，操作一律走 API、禁止浏览器爬页面；需要登录的一律账号密码换 token（脚本自动缓存）、
+  禁止 web 手动登录；url 仅给人点。已固化进 ④ 第 2 条与 ⑤ 第一条。desc 写法范本在 `scripts/write_desc_files.py`（UTF-8 `--desc-file`）。
 
 - **2026-12-10**：新增**「智能项目管理平台」**卡片（`14386aba-8cff-42d3-bfac-969ad7e44af8`，
   分类 公司官网，url=SSO 登录链接）。教训：**第一版只建了裸 url 卡片、没挂 skill，被用户打回**

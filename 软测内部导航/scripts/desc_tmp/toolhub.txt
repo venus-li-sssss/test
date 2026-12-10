@@ -1,0 +1,1 @@
+【铁律·禁浏览器】搜资源/查版本/下载全走 toolhub-software 的 API；登录=账号密码 RSA 自动换 token（凭据在本地凭据文件，脚本不含账号），绝不许浏览器手动登录。url 仅给人浏览。软件：QWinLog、QCOM、QFlash、QGNSS、各类驱动、LOG工具、APP 等，支持最新版/指定版本与断点续传。
