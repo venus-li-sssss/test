@@ -632,15 +632,16 @@ PAGE_TREE = {
             "more_functions": {"action": "tap_text", "text": "更多功能"},
         },
     },
-    # 更多功能页：含「设备信息」入口（在底部，需滚动）
+    # 更多功能页：各入口（2026-11-20 实测：battery/throttle/safety/lab 都在页面下部，
+    # tap_text 直接找不到，必须边滚边点，故统一用 scroll_tap_text）
     "more_functions": {
         "edges": {
             "home": {"action": "back"},
             "device_info": {"action": "scroll_tap_text", "text": "设备信息", "max_scroll": 6},
-            "battery": {"action": "tap_text", "text": "电池信息与设置"},
-            "throttle": {"action": "tap_text", "text": "转把设置"},
-            "safety": {"action": "tap_text", "text": "安心守护"},
-            "lab": {"action": "tap_text", "text": "实验室"},
+            "battery": {"action": "scroll_tap_text", "text": "电池信息与设置", "max_scroll": 8},
+            "throttle": {"action": "scroll_tap_text", "text": "转把设置", "max_scroll": 8},
+            "safety": {"action": "scroll_tap_text", "text": "安心守护", "max_scroll": 8},
+            "lab": {"action": "scroll_tap_text", "text": "实验室", "max_scroll": 8},
         },
     },
     # 设备信息页：DynamicDeviceInfoActivity

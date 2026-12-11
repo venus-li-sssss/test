@@ -804,7 +804,8 @@ def s3_upload(file_path, product_vehicle_model, firmware_version, display_name=N
 
 def add_firmware(file_path, version=None, part_code=None, model=None, imei=None,
                  firmware_type="ECU", desc="", desc_en="", level=1,
-                 relate_version="", dry_run=False, force=False, open_diff=0):
+                 relate_version="", dry_run=False, force=False, open_diff=0,
+                 upload_name=None):
     """新增固件包（真实二进制上传 + 提交）。用法：
        A) 自动: --imei <IMEI>            -> 自动解析 车型/零部件编码（推荐，避免加错车型）
        B) 显式: --model kBwCVBq4,K21101 --part-code Z0DK
@@ -846,9 +847,12 @@ def add_firmware(file_path, version=None, part_code=None, model=None, imei=None,
             raise RuntimeError(f"无法从文件名推断版本: {os.path.basename(file_path)}，请显式传 --version")
         print(f"[版本] 从文件名推断: {os.path.basename(file_path)} -> {version}", flush=True)
     firmware_version, package_name = normalize_version(version)
+    # 上传名默认 V<x1>.<x2>.<x3>.<x4>.bin；可用 upload_name 覆盖（如沿用项目惯例
+    # ECU_EG800AK_IMG_V0.7.F.4.zip —— 平台按【文件名】提版本，扩展名跟着内容走）
+    upload_name = upload_name or (package_name + ".bin")
     size = os.path.getsize(file_path)
     md5 = file_md5(file_path)
-    print(f"[新增固件] 版本={firmware_version} 包名={package_name}.bin "
+    print(f"[新增固件] 版本={firmware_version} 包名={upload_name} "
           f"大小={size}B md5={md5}", flush=True)
 
     # 2) 提交前查重（避免同车型同版本重复加包）
@@ -878,7 +882,7 @@ def add_firmware(file_path, version=None, part_code=None, model=None, imei=None,
         print("[dry-run] 未发起任何上传/写操作。将提交的 add-firmware-new payload：", flush=True)
         print(json.dumps(preview, ensure_ascii=False, indent=2))
         return {"ok": True, "dry_run": True, "firmware_version": firmware_version,
-                "upload_name": package_name + ".bin", "md5": md5,
+                "upload_name": upload_name, "md5": md5,
                 "duplicate": bool(hits), "existing": [firmware_row(h) for h in hits],
                 "payload_preview": preview}
 
@@ -909,7 +913,7 @@ def add_firmware(file_path, version=None, part_code=None, model=None, imei=None,
         print(f"[探测] 跳过: {e}", flush=True)
 
     # 5) 真实上传（init -> part -> complete -> s3-upload-by-path）
-    up, md5 = s3_upload(file_path, pvm, firmware_version, display_name=package_name + ".bin")
+    up, md5 = s3_upload(file_path, pvm, firmware_version, display_name=upload_name)
     if str(up.get("resultCode")) != "1000":
         return {"ok": False, "step": "s3-upload", "resp": up}
     file_id = up["data"]["file_id"]
@@ -951,7 +955,7 @@ def add_firmware(file_path, version=None, part_code=None, model=None, imei=None,
         except Exception as e:
             print(f"[确认] 回查失败: {e}", flush=True)
     return {"ok": ok, "firmware_version": firmware_version, "file_id": file_id,
-            "package_name": package_name + ".bin", "md5": md5,
+            "package_name": upload_name, "md5": md5,
             "product_vehicle_model": pvm, "part_code": [part_code],
             "add_response": add}
 
@@ -983,7 +987,8 @@ def _pvm_from_info(info):
 
 
 def edit_firmware(fw_id, file_path=None, version=None, part_code=None, pvm=None,
-                  desc=None, desc_en=None, open_diff=None, status=None, dry_run=False):
+                  desc=None, desc_en=None, open_diff=None, status=None, dry_run=False,
+                  upload_name=None):
     """替换 / 编辑已有固件包（平台 edit-firmware-new）。
 
     流程（与 2026-09-23 HAR 逐字对齐）：
@@ -1005,8 +1010,10 @@ def edit_firmware(fw_id, file_path=None, version=None, part_code=None, pvm=None,
     old_status = str(info.get("status") or "1")
     fw_version = version or info.get("firmware_version")
     firmware_version, package_name = normalize_version(fw_version)
-    # 上传名沿用原 file_name（如 V0.7.6.0.bin）：平台按【上传文件名】提版本，改名会改变版本
-    upload_name = info.get("file_name") or (package_name + ".bin")
+    # 上传名默认沿用原 file_name：平台按【上传文件名】提版本，改「版本段」会改版本。
+    # upload_name 仅用于同步换扩展名/前缀（如 zip 内容换成差分 bin 时改成 .bin），
+    # 必须保证 V 段与版本号一致，否则提出来的版本会和 firmware_version 不符 -> 4025。
+    upload_name = upload_name or info.get("file_name") or (package_name + ".bin")
     if pvm is None:
         pvm = _pvm_from_info(info)
     if part_code is None:
@@ -1478,6 +1485,9 @@ def main():
     a.add_argument("--force", action="store_true", help="同版本已存在时仍强制提交")
     a.add_argument("--open-diff", dest="open_diff", type=int, default=0, choices=[0, 1],
                    help="是否支持差分升级(open_diff)：1=是(差分包)，0=否(默认)")
+    a.add_argument("--upload-name", dest="upload_name", default=None,
+                   help="覆盖上传文件名（默认 V<x>.<x>.<x>.<x>.bin）。"
+                        "项目惯例如 ECU_EG800AK_IMG_V0.7.F.4.zip —— 名字里必须能被提出版本号")
 
     rf = sub.add_parser("replace", aliases=["edit"],
                         help="替换/编辑已有固件包：换二进制 + 改关联车型/part_code（edit-firmware-new）")
@@ -1494,6 +1504,9 @@ def main():
                     help="是否支持差分升级；默认沿用原记录")
     rf.add_argument("--status", type=int, default=None, help="1测试 2正式 3工厂 0内研；默认沿用")
     rf.add_argument("--dry-run", action="store_true", help="只打印将提交的 payload，不做任何写操作")
+    rf.add_argument("--upload-name", dest="upload_name", default=None,
+                    help="覆盖上传文件名（默认沿用原 file_name）。只在换内容类型时用，"
+                         "名字里的 V 段必须仍等于版本号，否则平台提版本不符会报 4025")
     rf.add_argument("--json", action="store_true")
 
     qd = sub.add_parser("query-device", help="按 IMEI/SN 查设备+当前版本")
@@ -1639,7 +1652,8 @@ def main():
             print("需提供 --model 或 --imei"); sys.exit(1)
         res = add_firmware(args.file, args.version, args.part_code, args.model, args.imei,
                            args.firmware_type, args.desc, args.desc_en, args.level,
-                           args.relate_version, args.dry_run, args.force, args.open_diff)
+                           args.relate_version, args.dry_run, args.force, args.open_diff,
+                           args.upload_name)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         sys.exit(0 if res.get("ok") else 2)
     elif args.cmd in ("replace", "edit"):
@@ -1667,7 +1681,8 @@ def main():
                     print(f"[追加车型] {pair[0]}/{pair[1]}", flush=True)
             pvm = base
         res = edit_firmware(args.id, args.file or None, args.version, part_code, pvm,
-                            args.desc, args.desc_en, args.open_diff, args.status, args.dry_run)
+                            args.desc, args.desc_en, args.open_diff, args.status, args.dry_run,
+                            args.upload_name)
         if args.json:
             print(json.dumps(res, ensure_ascii=False, indent=2))
         sys.exit(0 if res.get("ok") else 2)
