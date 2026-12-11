@@ -145,6 +145,8 @@ class App:
 
     def _final_state_ok(self, bt_addr):
         """兜底判定：APP按钮=开启态 且 系统配对表里有目标地址"""
+        if not bt_addr:
+            return False
         try:
             if self.state() != 'on':
                 self.go_induction()
@@ -237,7 +239,7 @@ class App:
         self.go_induction()
         st = self.state()
         bonded = dumpsys_bonded(self.serial)
-        paired = bt_addr in '\n'.join(bonded)
+        paired = bool(bt_addr) and bt_addr in '\n'.join(bonded)
         if st == 'on':
             if paired:
                 self._shot('induction_already_on.png')
@@ -318,7 +320,7 @@ class App:
         st = self.state()
         addr_ok = False
         for _ in range(6):  # 蓝牙栈同步有延迟，轮询确认
-            if bt_addr in '\n'.join(dumpsys_bonded(self.serial)):
+            if bt_addr and bt_addr in '\n'.join(dumpsys_bonded(self.serial)):
                 addr_ok = True
                 break
             time.sleep(1)
@@ -336,14 +338,31 @@ class App:
             return {'ok': False, 'msg': f'前置不满足：感应解锁状态={st}（必须已开启）'}
         if bt_addr not in '\n'.join(bonded):
             return {'ok': False, 'msg': f'前置不满足：{bt_addr} 不在系统配对列表中'}
-        # 打开蓝牙设置页
+        # 打开蓝牙设置页（先杀掉设置应用残留任务栈——否则 am start 只会把残留的 WLAN 等页面带到前台）
+        sh(['adb', '-s', self.serial, 'shell', 'am force-stop com.android.settings'])
+        time.sleep(1)
         sh(['adb', '-s', self.serial, 'shell',
             'am start -a android.settings.BLUETOOTH_SETTINGS'])
-        time.sleep(2.5)
-        # 找到设备条目并点击（名称含前缀符号，用 textContains 中心坐标）
-        el = self.d(textContains=bt_name)
-        if not el.wait(timeout=10):
-            return {'ok': False, 'msg': f'蓝牙设置页未找到 {bt_name}'}
+        time.sleep(3)
+        # 找设备条目：页面可能加载慢/条目在折叠区，滚动+必要时重开页面，多轮重试
+        el = None
+        for attempt in range(4):
+            e = self.d(textContains=bt_name)
+            if e.wait(timeout=6):
+                el = e
+                break
+            self.d.swipe(0.5, 0.6, 0.5, 0.4)
+            time.sleep(2)
+            if attempt == 1:
+                sh(['adb', '-s', self.serial, 'shell', 'am force-stop com.android.settings'])
+                time.sleep(1)
+                sh(['adb', '-s', self.serial, 'shell',
+                    'am start -a android.settings.BLUETOOTH_SETTINGS'])
+                time.sleep(3)
+        if el is None:
+            return {'ok': False,
+                    'msg': '蓝牙设置页未找到 {}（已重试滚动+重开页面）'.format(bt_name),
+                    'page': self.texts()}
         self.d.click(*el.center())
         time.sleep(2)
         if not self.click('取消保存', timeout=8):
