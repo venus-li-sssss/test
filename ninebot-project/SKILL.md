@@ -1505,3 +1505,35 @@ $PY scripts/induction_unlock.py --serial <手机SN> unpair    # 取消配对（�
 5. 首页卡片（tvCardTitle/tvDesc）`clickable=false`，要点**中心坐标**（`d.click(*el.center())`）。
 6. enable 失败重试的口径（用户确认）：**失败不回退**，原地再点「开始配对」（或「下一步」）重新触发配对，最多 3 次。
 7. 状态判定优先级：APP 底部按钮文字（关闭感应解锁=on）> 首页卡片副标题 > 系统配对表。
+### 10.5 循环压测脚本（取消配对→重配对 + 录像取证）
+
+一键生成器：`scripts/make_induction_pressure.py`——按 pressure-test 标准产物一键生成循环压测项目
+（`device.yaml` 全中文注释 + 单文件压力脚本），输出目录默认 `D:/work/九号/感应解锁循环压力/`。
+
+```bash
+python scripts/make_induction_pressure.py          # 生成/刷新项目（重新生成 device.yaml 与压力脚本）
+cd D:/work/九号/感应解锁循环压力
+python 感应解锁取消配对重配对压力.py --sim --once 1   # 无硬件自检
+python 感应解锁取消配对重配对压力.py --once 1        # 真机冒烟 1 轮
+python 感应解锁取消配对重配对压力.py                 # 正式跑（rounds=0 无限，Ctrl+C 退出打最终报告）
+```
+
+流程：每轮 = 分段录像 → 蓝牙设置页取消配对 → APP 重配对开启 → 停止录像并 pull 回电脑 → 删手机端文件（防存储积压）。
+产物：每次运行一个时间戳目录（log/ + video/），录像文件名 `感应解锁循环_轮次_起止时间_segNN.mp4`。
+
+device.yaml 关键字段（文件内全有注释）：rounds(0=无限)/fail_stop_flag(true=失败即停保留现场)/
+max_retry(配对重试)/rec_time_limit(单段录像秒数)/bt_name、bt_addr(留空自动解析)/wait_time。
+
+实测踩坑（都已修进生成器，改代码时别回退）：
+1. screenrecord `--time-limit` 上限 180，传 183 直接拒绝启动 → 手机上无录像文件；分段轮转由后台线程在 limit 秒控制。
+2. `am start BLUETOOTH_SETTINGS` 前必须 `am force-stop com.android.settings`，否则只把设置应用残留任务栈
+   （如 WLAN 页）带到前台，蓝牙页根本没打开。
+3. 「更多功能」页顶部快捷功能定义区有同名拖拽项（设备信息/感应解锁/更多功能），点击无效——必须逐个候选
+   点+验证；误入解绑确认页立即 back（脚本有守卫）。
+4. 配对/取消配对后 dumpsys Bonded 有 1~6s 异步延迟，判定必须轮询；`text=True` 子进程必须显式
+   `encoding=utf-8`（蓝牙名含 emoji，系统 GBK 默认解码会炸）。
+5. 配对弹窗两形态（系统对话框/通知栏「配对请求」通知），存活期极短——必须单进程内"发现→点击"。
+6. enable 成功判定三层：成功弹窗 → 兜底状态校验（APP按钮+配对表）→ go_induction 回读；日志明确打印
+   「开启方式」与「配对方式」。
+7. uiautomator2 RPC 在系统配对弹窗期间可能掉线（RemoteDisconnected），重新 `u2.init` 或重试即可。
+8. 长跑整轮验证：agent 沙箱会回收后台子进程，用计划任务 `schtasks /run`（独立窗口）或让用户双击 bat。
