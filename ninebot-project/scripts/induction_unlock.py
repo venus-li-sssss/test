@@ -143,6 +143,21 @@ class App:
                 return {'ok': True, 'msg': '感应解锁已关闭（按钮=开启感应解锁）'}
         return {'ok': False, 'msg': '关闭后状态未变化', 'page': self.texts()}
 
+    def _final_state_ok(self, bt_addr):
+        """兜底判定：APP按钮=开启态 且 系统配对表里有目标地址"""
+        try:
+            if self.state() != 'on':
+                self.go_induction()
+        except Exception:
+            pass
+        if self.state() != 'on':
+            return False
+        for _ in range(6):
+            if bt_addr in '\n'.join(dumpsys_bonded(self.serial)):
+                return True
+            time.sleep(1)
+        return False
+
     def _expand_notif(self):
         subprocess.run(['adb', '-s', self.serial,
                         'shell', 'cmd statusbar expand-notifications'],
@@ -216,9 +231,14 @@ class App:
             if self._pair_via_dialog_or_notif(bt_name):
                 log.append(f'a{attempt}: 点配对')
                 time.sleep(1.5)
-                if self.d(textContains='感应解锁已开启').wait(timeout=8):
+                if self.d(textContains='感应解锁已开启').wait(timeout=12):
                     self.click('完成', timeout=5)
                     log.append(f'a{attempt}: 配对→感应解锁已开启→完成')
+                    paired_ok = True
+                    break
+                # 弹窗可能因系统慢没等到，先看实际状态再定
+                if self._final_state_ok(bt_addr):
+                    log.append(f'a{attempt}: 未等到成功弹窗，但状态已是开启+已配对')
                     paired_ok = True
                     break
                 log.append(f'a{attempt}: 点配对后未见成功提示')
@@ -232,7 +252,16 @@ class App:
                     log.append(f'a{attempt}: 开始配对/下一步均不可点，中止')
                     break
         if not paired_ok:
-            return {'ok': False, 'msg': '开启失败（重试已用尽）', 'log': log}
+            # 重试用尽前做兜底：可能配对早已成功只是弹窗没抓到
+            try:
+                self.go_induction()
+            except Exception:
+                pass
+            if self._final_state_ok(bt_addr):
+                log.append('兜底校验: 状态开启+已配对 -> 判定成功')
+                paired_ok = True
+            else:
+                return {'ok': False, 'msg': '开启失败（重试已用尽）', 'log': log}
         try:
             self.go_induction()
         except Exception:
