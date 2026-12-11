@@ -39,14 +39,16 @@ VERBOSE_HOOK = None   # 压力脚本等宿主可挂 printf_script，把详细日
 
 
 def vlog(msg):
-    """详细过程日志：CLI 打控制台；宿主挂了 VERBOSE_HOOK 则同步写入其日志文件。"""
+    """详细过程日志：挂了 VERBOSE_HOOK（压力脚本）只写宿主日志（避免控制台重复打印）；
+    未挂钩（CLI 单独使用）直接打印到控制台。"""
     line = '[induction] ' + str(msg)
-    print(line)
-    try:
-        if VERBOSE_HOOK:
+    if VERBOSE_HOOK:
+        try:
             VERBOSE_HOOK(line)
-    except Exception:
-        pass
+        except Exception:
+            pass
+    else:
+        print(line)
 
 
 def dumpsys_bonded(serial):
