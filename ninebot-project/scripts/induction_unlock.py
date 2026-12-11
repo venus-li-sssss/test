@@ -29,7 +29,9 @@ DEFAULT_BT_ADDR = '3C:CB:01:50:FE:30'
 
 
 def sh(cmd, timeout=30):
+    # adb 输出是 UTF-8（蓝牙名含 emoji）；显式指定，别让系统 GBK 默认解码炸掉
     return subprocess.run(cmd, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace",
                           timeout=timeout, shell=False).stdout
 
 
@@ -74,7 +76,8 @@ class App:
 
     # ---------- 页面定位 ----------
     def on_home(self):
-        return self.d(text='更多功能').exists
+        # 用底部 Tab「车控」判定首页（「更多功能」「感应解锁」在快捷功能定义的拖拽区里也有同名项）
+        return self.d(text='车控').exists
 
     def on_induction_page(self):
         """功能页判定：标题 + 页内特征文字（按钮可能在折叠区，不作为判据）"""
@@ -83,19 +86,25 @@ class App:
                      or self.d(text='解锁速度优化').exists))
 
     def go_induction(self):
-        """从任意界面回到「感应解锁3.0」功能页（首页卡片 → 下拉找底部按钮）"""
+        """从任意界面回到「感应解锁3.0」功能页。
+        首页有两种布局：卡片布局有「感应解锁3.0」卡片；旧布局（未连BLE时）有「感应解锁」卡片
+        （点文字区进功能页，点图标区会进使用指南——别踩）。"""
         self.ensure_app()
-        for _ in range(4):
+        for _ in range(5):
             if self.on_induction_page():
                 break
             if self.on_home():
                 el = self.d(text='感应解锁3.0')
-                if el.wait(timeout=5):
-                    self.d.click(*el.center())  # 卡片不可点属性，按中心坐标点
+                if not el.exists:
+                    el = self.d(text='感应解锁')
+                if el.exists:
+                    self.d.click(*el.center())
                     time.sleep(2)
                     continue
             self.d.press('back')
             time.sleep(1.5)
+            if not self.on_home() and not self.on_induction_page():
+                self.ensure_app()   # back 可能退出 APP，重新拉起
         if not self.on_induction_page():
             raise RuntimeError('未能进入感应解锁功能页，当前: %s' % self.texts())
         self._scroll_to_button()
