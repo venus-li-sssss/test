@@ -158,6 +158,55 @@ class App:
             time.sleep(1)
         return False
 
+    # ---------- 通用异常恢复 ----------
+    SAFE_DISMISS_TEXTS = ['取消', '关闭', '稍后', '以后再说', '下次再说', '我知道了',
+                          '知道了', '忽略', '拒绝', '不允许', '暂不更新', '以后更新',
+                          '暂不开启', '取消安装', '下次提醒']
+    # 白名单原则：只点"放弃/关闭"类安全按钮；绝不碰 确定/允许/配对/解除绑定/立即关闭 等有副作用的
+
+    def dismiss_popups(self, max_rounds=2):
+        """清理系统/APP 弹窗：只点白名单按钮（取消/稍后/我知道了...），返回点过的文字。"""
+        clicked = []
+        for _ in range(max_rounds):
+            hit = False
+            for t in self.SAFE_DISMISS_TEXTS:
+                for el in self.d.xpath('//*[@text="{}"]'.format(t)).all():
+                    try:
+                        self.d.click(*el.center())
+                        clicked.append(t)
+                        hit = True
+                        time.sleep(0.6)
+                    except Exception:
+                        continue
+            if not hit:
+                break
+        return clicked
+
+    def current_pkg(self):
+        try:
+            return self.d.app_current().get('package', '')
+        except Exception:
+            return ''
+
+    def recover(self, max_back=5):
+        """通用自救：清弹窗 → 不在九号APP就拉起 → back 逐层退出异常页 → 回到首页/功能页。"""
+        self.dismiss_popups()
+        if self.current_pkg() != APP_PKG:
+            self.ensure_app()
+            time.sleep(1)
+            self.dismiss_popups()
+        for _ in range(max_back):
+            if self.on_home() or self.on_induction_page():
+                break
+            self.d.press('back')
+            time.sleep(1.2)
+            self.dismiss_popups()
+            if self.current_pkg() != APP_PKG:
+                self.ensure_app()
+                time.sleep(1)
+        self.dismiss_popups()
+        return self.on_home() or self.on_induction_page()
+
     def _expand_notif(self):
         subprocess.run(['adb', '-s', self.serial,
                         'shell', 'cmd statusbar expand-notifications'],
