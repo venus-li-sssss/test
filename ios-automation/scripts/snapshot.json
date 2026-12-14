@@ -1,0 +1,32 @@
+{
+  "actions": [
+    {
+      "tool_name": "execute_shell_command",
+      "arguments": {
+        "command": "python \"${args.skill_dir}/scripts/iosauto.py\" --udid ${args.udid} tunnel up",
+        "timeout": 120
+      }
+    },
+    {
+      "tool_name": "execute_shell_command",
+      "arguments": {
+        "command": "python \"${args.skill_dir}/scripts/iosauto.py\" --udid ${args.udid} shot \"${args.out_dir}/screen.jpg\" --width ${args.width}",
+        "timeout": 300
+      }
+    },
+    {
+      "tool_name": "execute_shell_command",
+      "arguments": {
+        "command": "python \"${args.skill_dir}/scripts/iosauto.py\" --udid ${args.udid} tree --limit ${args.limit} --json",
+        "timeout": 300
+      }
+    },
+    {
+      "tool_name": "write_file",
+      "arguments": {
+        "file_path": "${args.out_dir}/elements.json",
+        "content": "${steps.2.text}"
+      }
+    }
+  ]
+}
