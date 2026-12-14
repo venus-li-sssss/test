@@ -382,6 +382,8 @@ python scripts/audit_cards.py --json       # 机器可读
   pmd3 必须经 hermes venv 启动；免费路线三条硬约束（设备联网 / 7 天 / 每设备 3 个自签 App）。
   ⚠️ 本机踩坑：**公司安全策略拦 `*Setup*.exe` 名字的文件被 Python 读取**（WinError 5）——传云盘/读取时改名避开 "Setup" 子串即可（cmd copy 不受限）。
   skill_repo.py 内置 token 401 已按 2026-12-10 办法用 `git credential fill` 现取现注入。
+  另：本次 push 把 `scripts/config.local.json` 一并传上过（commit `eaadcb6173`，已删 `31a3ebe827`）——
+  **用户确认导航 token 是公开性质，泄露无碍、无需轮换**（2026-12-14），旧口径"需轮换"作废。
 
 - **2026-12-10（晚四）· 九号拆成「通用层 + 项目层」**：用户提出"九号一张、QDM559/QDM562 各一张"。采纳并落地：
   ① 「九号平台」改名「**九号平台（客户通用）**」（id 不变 `ed6f49a3`），desc 重写为只管换项目不变的部分（平台账号/接口、代理机制、FOTA、APP UI、轨迹、客户口径），末尾指向两张项目卡；
