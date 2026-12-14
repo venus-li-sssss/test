@@ -1,9 +1,9 @@
-# 导航目录快照（2026-12-10）
+# 导航目录快照（2026-12-14）
 
 > 静态快照，仅供快速了解全貌。**实时状态以 `python scripts/nav.py <关键词>` 为准**；写入（增删改）前用 `cat list` / `link list` 取 id。
 > 图例：✅ 已有 GitHub skill 可自动化；🔗 仅链接（文档/系统，无 skill）；🚧 占位/未实现。
 
-## 测试环境搭建（10 条）
+## 测试环境搭建（11 条）
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
@@ -17,8 +17,9 @@
 | 日志抓取 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E6%97%A5%E5%BF%97%E6%8A%93%E5%8F%96 -- 串口 / J-Link RTT / CAN(ZLG) / RTK 差分日志抓取，输出带 ms 时间戳 .log + summary<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/Dh9WfeMqqlw99adyXMJclf9Mngg -- 资源·日志抓取 v3.10 云盘目录：日志抓取.exe / 串口日志抓取.exe(旧名同版本) / README / 源码 / zlgcan.zip(解压到 exe 同级=开 CAN)；exe 只能放 C 盘运行 |
 | 做升级包 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E5%81%9A%E5%8C%85 -- FOTA 升级包制作：全量包/差分包/最小系统包，config 自动生成 + 产物自检<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/HVQwfjtCGlXh85dBLhmcIPtWnBf -- 资源·做包工具与官方文档：adiff.exe / FBFMake_CF_V1.6-150.exe / config 与 config_app 模板 / fbfmake*.bat / 说明 PDF，缺工具从这里下（工具只能放纯 ASCII 路径） |
 | 抓取模组日志 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://github.com/venus-li-sssss/test/tree/main/%E6%97%A5%E5%BF%97%E6%8A%93%E5%8F%96 -- 日志抓取：抓模组串口/日志口输出（配合本目录上位机用，输出带 ms 时间戳 .log）<br>https://quectel.feishu.cn/drive/folder/AsBPfhqgDl0KlCdwviVcL78Wnog -- 资源·抓取模组日志云盘目录：CATStudio_V3_0_1_76.7z（展讯/ASR 上位机，含 vcredist_x86.exe）/ CATStudio安装说明.txt / QWinLog_V2.3(1).zip（高通） |
+| iOS真机自动化（WDA部署） | ✅ | https://github.com/venus-li-sssss/test/tree/main/ios-automation -- iOS真机自动化 skill：T1元素树/找元素/截图/应用列表（免签名，iOS26.6实测可跑）；T2点击输入需WDA，双路线部署：免费 pack_unsigned+Sideloadly / 付费 zsign；wda-kit一键工具包（config/preflight/pack/sign/start）<br>https://quectel.feishu.cn/drive/folder/E6WsfzLnLl8iVqd6uXlcq3msngg -- 资源·iOS自动化工具云盘：Sideloadly_v0.80.0_installer.exe / WebDriverAgentRunner-Runner.zip(v16.15.3真机包,已验无XC框架) / zsign-windows-x64.zip(v1.1.3) / WDA-Windows部署指南.md |
 
-## 测试相关（15 条）
+## 测试相关（16 条）
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
@@ -37,6 +38,7 @@
 | 基类编写 | ✅ | https://github.com/venus-li-sssss/test/tree/main/pressure-test/pressure-test-bases -- 基础类模板：Serial / CAN(ZLG) / CMD 窗口 / AT / Jlink-RTT / Relay / File / Platform API + 超类组合示例 + 日志规范<br>https://github.com/venus-li-sssss/test/tree/main/super-client -- 组合模式超类：平台客户端 cookie/token 管理、自动续期、接口超时重试<br>https://github.com/venus-li-sssss/test/tree/main/api-class-generator -- HAR/接口文档 → Python API 类（requests + session），平台类底座<br>https://github.com/venus-li-sssss/test/tree/main/account-login-skill -- 账号登录型类的写法：凭证不进仓库、自动续期、MFA 处理<br>https://github.com/venus-li-sssss/test/tree/main/pressure-test/pressure-test-bases -- 资源·基础类模板目录本身：模板代码块 + 超类组合 + 注意事项（AI 常漏看卡片 url 就是目录，故再留一条） |
 | 独立窗口跑脚本 | ✅ | https://github.com/venus-li-sssss/test/tree/main/console-run -- explorer.exe 拉起 bat（父进程=explorer，不被宿主回收、Ctrl+C 像人工）+ console_tee 落日志 + 结束停在 pause（bat 骨架与踩坑见 SKILL.md）<br>https://github.com/venus-li-sssss/test/tree/main/console-run -- 同目录资源：console_tee.py / enumwin.ps1 / soak_watchdog.py（重启改用 explorer 拉起）；旧 console_run.py 已停用仅供备查 |
 | 半自动人工卡点 | ✅ | https://github.com/venus-li-sssss/test/tree/main/human-gate -- human_gate.py：大纲+一步一屏 / action·verdict·precheck / 前置 F / 转人工 M / jsonl 留痕；必须在 explorer 拉起的窗口里跑，否则 no_tty（exit 6）<br>https://github.com/venus-li-sssss/test/tree/main/human-gate -- 同目录资源：human_gate.py / demo_human_gate.py + SKILL.md（界面示例、CONOUT$ 绕过 pytest 捕获、no_tty 坑）；窗口起法见 console-run |
+| 全盘搜文件（Everything） | ✅ | https://github.com/venus-li-sssss/test/tree/main/everything-search -- Everything 全盘秒搜：es.exe IPC 结构化 JSON 输出、语法速查、es.exe 自动下载、索引服务自动拉起、selftest 20 条回归<br>https://quectel.feishu.cn/drive/folder/R2rMfvsJsliMnbdSdEVcC6Qqnyc -- 资源·Everything 安装包目录（基础软件存放/everything）：Everything.7z 绿色便携版 1.4.1.1017 + es.exe 官方命令行客户端 |
 
 ## 项目信息（3 条）
 
@@ -142,7 +144,7 @@
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
-| 九号平台（客户通用） | ✅ | https://github.com/venus-li-sssss/test/tree/main/ninebot-project -- 九号 IoT 平台固件包管理与 FOTA 升级/回滚 + APP UI 自动化（uiautomator2 页面导航）+ 轨迹查看/导出口径（§5.5）<br>https://github.com/venus-li-sssss/test/tree/main/pressure-test/pressure-test-pytest -- 用例集 → pytest 伪脚本 + 真机执行层（APP 页面模式 / 平台 / 上位机三通道 + 升级流程模板）<br>https://quectel.feishu.cn/docx/KJt1dNjfboUQkixf1I0cnS2unXe -- 资源·【项目知识】九号项目：轨迹判定口径、车联网可视化插件步骤、导出点/路测拼图、平台与代理入口<br>https://quectel.feishu.cn/drive/folder/FJmxfeR5PlTaZxdawlKc0ukpnuf -- 资源·九号内网代理（SOCKS5 127.0.0.1:1080）：连接九号内网_V01.bat 用 ssh -D 建隧道、掉线 5 秒自动重连；隧道没起时平台的任何接口都连不上<br>https://quectel.feishu.cn/drive/folder/OfccfrVr5lcFVBd6i58c336QnCc -- 资源·九号出行 APP 安装包目录（基础软件存放/手机APP）：九号出行APP_v6.10.12.apk（363,371KB，取自现网手机 cn.ninebot.ninebot versionCode 610124275），换机/重装从这里取<br>https://quectel.feishu.cn/file/NdnkbgElXoPvjExGp4Bc4XYQngc -- 资源·九号出行APP_v6.10.12.apk 直链（380,713,031 字节，2026-11-20 从 adb 拉取并上传，Content-Length 已校验一致） |
+| 九号平台（客户通用） | ✅ | https://github.com/venus-li-sssss/test/tree/main/ninebot-project -- 九号 IoT 平台固件包管理与 FOTA 升级/回滚 + APP UI 自动化（uiautomator2 页面导航）+ 感应解锁三件套（§10：取消配对/开启/关闭 + 蓝牙配对，induction_unlock.py）+ 感应解锁循环压测（§10.5：make_induction_pressure.py 生成，分段录像+失败即停保留现场+手机存储自动清理）+ 轨迹查看/导出口径（§5.5）<br>https://github.com/venus-li-sssss/test/tree/main/pressure-test/pressure-test-pytest -- 用例集 → pytest 伪脚本 + 真机执行层（APP 页面模式 / 平台 / 上位机三通道 + 升级流程模板）<br>https://quectel.feishu.cn/docx/KJt1dNjfboUQkixf1I0cnS2unXe -- 资源·【项目知识】九号项目：轨迹判定口径、车联网可视化插件步骤、导出点/路测拼图、平台与代理入口<br>https://quectel.feishu.cn/drive/folder/FJmxfeR5PlTaZxdawlKc0ukpnuf -- 资源·九号内网代理（SOCKS5 127.0.0.1:1080）：连接九号内网_V01.bat 用 ssh -D 建隧道、掉线 5 秒自动重连；隧道没起时平台的任何接口都连不上<br>https://quectel.feishu.cn/drive/folder/OfccfrVr5lcFVBd6i58c336QnCc -- 资源·九号出行 APP 安装包目录（基础软件存放/手机APP）：九号出行APP_v6.10.12.apk（363,371KB，取自现网手机 cn.ninebot.ninebot versionCode 610124275），换机/重装从这里取<br>https://quectel.feishu.cn/file/NdnkbgElXoPvjExGp4Bc4XYQngc -- 资源·九号出行APP_v6.10.12.apk 直链（380,713,031 字节，2026-11-20 从 adb 拉取并上传，Content-Length 已校验一致） |
 
 ## 路测（0 条）
 

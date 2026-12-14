@@ -1,0 +1,10 @@
+[
+  {
+    "url": "https://github.com/venus-li-sssss/test/tree/main/qdisk-quectel",
+    "description": "移远网盘(qdisk) 浏览/下载版本与数据：ls/tree/download，--flat --extract 直落目标目录并自动解压 zip；登录=本地账号密码自动重登（RSA 登录铁律与 token 时效见 SKILL.md）"
+  },
+  {
+    "url": "https://qdisk.quectel.com/company/list?lang=zh-CN",
+    "description": "资源·移远网盘入口，版本/项目数据在 部门文件/IKOTEK/Project/ODM Project Files/SWE/external/MOB"
+  }
+]

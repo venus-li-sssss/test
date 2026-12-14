@@ -1,0 +1,1 @@
+﻿【铁律·禁浏览器】查询/创建/修改 BUG、传附件全走 jira-data-access 的 API（JQL，默认只看 ST-BUG 且未关闭），绝不许浏览器抓页面或手动操作。密码变更流程：拿到新密码后只试一次，登录成功立即同步本地（skills/.credentials.json、quectel-attendance/.credentials.json、jira-data-access SKILL.md、MEMORY.md）再干活；用旧密码连试会重置账号锁定时长，登录失败先停手问用户。url 仅给人点。

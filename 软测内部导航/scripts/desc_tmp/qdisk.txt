@@ -1,0 +1,1 @@
+【铁律·禁浏览器】移远网盘查/搜/下载全走 qdisk-quectel skill 的 API（ls/tree/download）；skill 本身不含账号密码，账号密码只存本机 DPAPI 加密文件，token 短时效、脚本自动重登——登录铁律与命令细节见该 skill 的 SKILL.md。常用路径 部门文件/IKOTEK/Project/ODM Project Files/SWE/external/MOB。url 仅给人点。

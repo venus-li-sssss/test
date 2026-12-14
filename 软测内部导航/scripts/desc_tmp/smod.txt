@@ -1,0 +1,1 @@
+【铁律·禁浏览器】修改点（changelist）导入/导出、按修改点自动新增测试用例全走 changelist2xlsx 的 API，绝不许浏览器操作 SMOD 页面。url 仅给人看。

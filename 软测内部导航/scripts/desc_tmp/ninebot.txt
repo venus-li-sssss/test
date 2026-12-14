@@ -1,0 +1,1 @@
+【铁律·禁浏览器】九号 IoT 平台的固件包管理/FOTA 升级回滚/设备指令走 ninebot-project skill 的 API（外网先跑「九号内网代理」bat 起 SOCKS5 127.0.0.1:1080，脚本走 socks5），绝不许浏览器爬平台页面；手机 APP 的 UI 自动化也在该 skill 里（uiautomator2），现网口径与页面细节见 skill。NFC 刷卡模拟器接 COM121：发 0→等3s→发180，各回 OK=刷一次卡切开关机。被测端 APP 安装包存档云盘 基础软件存放/手机APP（v6.10.12，363MB）。

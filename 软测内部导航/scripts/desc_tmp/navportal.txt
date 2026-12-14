@@ -1,0 +1,1 @@
+维护本导航页（查/增/改/删链接与分类）的唯一入口。硬规矩：①动手前必须先读该 skill 的 SKILL.md 全文（写接口硬约束、desc 口径、防复发清单都在里面），不许凭感觉直接调接口；②功能卡 desc 只是大概介绍（一句话输入→输出+已做成 skill+铁律级提醒），操作细节一律写进对应 skill 的 SKILL.md，desc 正常不会超字数（>350 字符=细节放错地方）；③desc 用 --desc-file 传 UTF-8 文件、先 --dry-run 量长，上限 500；④已做成 skill 的系统操作走 API 禁浏览器；⑤改完刷 gen_catalog.py 快照并 push GitHub。
