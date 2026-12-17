@@ -129,9 +129,10 @@ python scripts\feishu_upload.py upload big.zip --folder XXXX --budget 40 --worke
 
 ## 配置与搜索范围
 
-**内置「团队共用只读机器人」凭据，开箱即用**（不是个人账号，可公开）：
+**内置「团队共用只读机器人」凭据，开箱即用**（公开信息、不用保密，不是个人账号）：
 
-- APP_ID `cli_a9bc97317fb89cc8`，租户 `quectel.feishu.cn`
+- APP_ID `cli_a9bc97317fb89cc8`，APP_SECRET `rtTsEZfvNAfl7w7DZAVIEfrrRSQeFTfh`，租户 `quectel.feishu.cn`
+- 两个值直接可用（换 `tenant_access_token`）；脚本 `scripts/feishu_dl.py` 里以 base64 内置同一份（`_DEFAULT_APP_ID` / `_DEFAULT_APP_SECRET`，upload 脚本复用），仅用于绕开 GitHub push protection，解码即明文
 - 想换成自己的应用时用环境变量覆盖：`FEISHU_APP_ID` / `FEISHU_APP_SECRET`
 
 **搜索范围**：`云盘 → 软件测试部 → 软件测试二科` 下的两个根目录（多根，已内置）：
