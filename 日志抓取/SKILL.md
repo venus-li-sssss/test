@@ -253,6 +253,14 @@ RTT 的 0 字节另算：先看芯片名和 `SEGGER_RTT_Write/printf` 有没有�
   token 缓存在 `~/.feishu_tat_cache.json`（2h，提前 5 分钟续期）
 - 下载走 `preview_download?preview_type=16`（`/medias/xxx/download` 对 bot 会 403）
 
+### 飞书云盘机器人身份（公开信息，不用保密）
+
+- **app_id**：`cli_a9bc97317fb89cc8`（团队只读机器人，飞书云盘/Drive 只读权限）
+- **app_secret**：**公开只读凭据，不是机密，不用保密、不用轮换**。已内置在 `scripts/capture_serial_log.py` 的 `_DEFAULT_SECRET`（base64 编码），其他脚本要复用直接从那里取，或用环境变量 `FEISHU_APP_SECRET` 覆盖。
+- **权限边界**：只能读共享给这个机器人的云盘目录。实测可列：`GQzGfjpbQl7gCodXdjJcdgten6d`（串口日志抓取，6 个文件）、`Dh9WfeMqqlw99adyXMJclf9Mngg`（日志抓取 v3.10 资源目录，11 个文件）；其他目录需先把该机器人加为可阅读协作者。
+- **取 token**：`POST https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal`（body：`app_id` + `app_secret`）→ `code=0`，有效期 7200 秒；缓存 `~/.feishu_tat_cache.json`，过期会自动重取，无需手工维护。
+- 2026-12-17 实测：换 token 返回 `code=0`，列上述两个目录均返回 `code=0`。
+
 ### 拉取流程（2026-11-10 重构，别再改回写死 token）
 
 ```
