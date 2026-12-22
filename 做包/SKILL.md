@@ -1,7 +1,7 @@
 ---
 name: 做包
 description: 'Use this skill when the user wants to build FOTA upgrade packages (做包/差分包/差分升级包/差分/全量包/整包/app整包/全系统完整包/最小系统包/miniFota/升级包制作/刷机包/回滚包). 覆盖 aboot/ASR 机型（QDM568/ML307C/ASR1605、QDM562/九号/ASR1601-1605 等）：config 必须依据版本包 ZIP 里的 partition.bin 自动生成（不写死地址）、"全量包"=app整包（config_app 单镜像）不是全镜像包、全量包不挑设备当前版本（差分/最小系统包才挑，别答反）、工具目录必须纯 ASCII、adiff/FBFMake 输出是 GBK、产物必须独立自检（体积/整张镜像是否嵌入/FBF 头记录条数）。含 make_full_fbfmake.py / make_diff_fbfmake.py / fota_builder.py / make_config.py / verify_fbf_package.py / fetch_tools.py（工具从飞书云盘「做升级包」目录下载）。Triggers: 做包, 差分包, 差分升级包, 全量包, 整包, app整包, 全系统完整包, 最小系统包, miniFota, 升级包制作, fota_builder, make_config, make_full_fbfmake, make_diff_fbfmake, verify_fbf_package, fetch_tools, 做包工具下载, 下载adiff, 下载FBFMake, 升级包工具在哪, fbfmake, FBFMake, adiff, fbf_dfota, system_patch, partition.bin, 版本依赖, 全量包能升哪些版本, nOfImages, QDM568做包, QDM562做包.'
-version: 3.2.1
+version: 3.2.2
 ---
 
 # 做包（FOTA 升级包制作）
@@ -31,7 +31,7 @@ version: 3.2.1
 **三把尺子**（对不上就是包型错了 —— 比翻文档快）：
 1. **体积**：全量包 ≈ app 镜像 + 9 KB；≈ 镜像总和 ⇒ 那是全系统完整包。
 2. **a\ 里有几个文件**：全量包 a\ 里**只有 1 个** app 文件。
-3. **工具日志 `nOfImages`**：全量包 = **1**；差分/QDM562 三镜像 = 3。
+3. **工具日志 `nOfImages`**：全量包 = **1**；差分数 = **本次实际纳入差分的分区数**（QDM562 常见 1~3，与 config 项数一致，不钉死）。
 
 ### 0.1 包型 × 版本依赖（最容易答反的一条；2026-09-29 答反过被用户纠正）
 
@@ -106,11 +106,14 @@ version: 3.2.1
 | 机型 | 全量包（app 整包）config | 差分包 config |
 |---|---|---|
 | QDM568 / ML307C | 1 项：`user_app.bin` @0x002D7000 | `system.img` + `user_app.bin`（adiff 命令行给，不用 config） |
-| QDM562 / 九号 | 1 项：`customer_app.bin` @0x00322000 | 3 项：`system.img@0x00016000` + `customer_app.bin@0x00322000` + `ext_gnss.img@0x00030000` |
+| QDM562 / 九号 | 1 项：`customer_app.bin` @0x00322000 | 候选 `system.img@0x00016000` + `customer_app.bin@0x00322000` + `ext_gnss.img@0x00030000`，**按两版实际差异纳入 1~3 项**（见下注） |
 
 - 差分里的 `ext_gnss.img` 来自**包内 `fota.json` 声明**（独立 `part` 容器，spi 通道），脚本自动纳入；
-- `customer_app` 是 `type=cust`，**必须显式写进差分 config**（README §4.2.5：客户 app 分区一旦用于 FOTA，
+- `customer_app` 是 `type=cust`，**一旦纳入本次 FOTA 就必须显式写进差分 config**（README §4.2.5：客户 app 分区一旦用于 FOTA，
   固件必须入包，否则有破坏该分区的风险）；`0x322000` 是被钉死的锚点（`secdat` 固定 0x312000，system 变大由 `reserved` 吸收）。
+- **差分 config 项数不钉死**：候选 = `fota.json` 声明的容器分区；**两版镜像 MD5 一致的分区不纳入**（没东西可差分）。
+  实测 777↔778：`ext_gnss.img` 两版一致 → 排除；`customer_app.bin` 两版不同但本次只评估随 system 升级、未纳入（若客户要求 app 随 system 一起升，
+  再按多分区 config 打包或走 app 整包）；`cp.bin/bootloader.ubi` 是 aboot 阶段镜像，FOTA 不动（§5.13）。最终单分区 `system.img@0x00016000`，`nOfImages = 1`。
 
 ### 2.4 两个实机分区表（案例）
 
@@ -289,6 +292,15 @@ python scripts/make_diff_fbfmake.py --old A.zip --new B.zip --prefix QDM562 --na
 - 命令 `FBFMake_CF_V1.6-150.exe -f config -d 0x10000 -a a -b b -o fbf_dfota.bin -q`，交换 a\/b\ 再跑 = 回滚包；
 - **收包必查：两个方向的 md5 必须不同**（FBFMake 不覆盖已存在输出，方向搞混会拿到同一个文件）。
 - 实跑基线（751↔V03）：升级 1,440,768 B / 回滚 1,047,552 B。
+- 实跑基线（**777↔778，system-only 单分区 FBF 差分**，对齐历史 764/765/766 样例，包头 `Marvell_FBF`、`Number_of_Images=1`）：
+
+  | 方向 | 产物 | 大小 | MD5 | a=after / b=before |
+  |---|---|---|---|---|
+  | 升级 777→778 | `QDM562_diff_upgrade_777_to_778.bin` | 540,672 B | `AB7AFC2A501B8FC834DA3EEAD8E406C3` | a=778 system.img / b=777 system.img |
+  | 回滚 778→777 | `QDM562_diff_rollback_778_to_777.bin` | 566,272 B | `20F43C30B1B73AC96820FD35149EBF54` | a=777 system.img / b=778 system.img |
+
+  源/目标 system.img：777 = 2,883,584 B `B6396575487D1D828B00C3D00749CC07`；778 = 2,854,912 B `536280523ABD751CE2FCDCEDBCBD10AF`。
+  未纳入：`customer_app.bin`（两版不同，本轮未带）、`cp.bin`/`bootloader.ubi`（aboot 阶段）、`ext_gnss.img`（两版一致）。
 
 ### 4.3 QDM568 / ML307C —— 一键三包
 
@@ -345,7 +357,11 @@ print(make_minimal_package(r'<旧ZIP>', r'<新ZIP>', r'D:/work/QDM568/fota_tool/
 13. **升级器/引导不动**：`bootloader/preboot/flasher/partition.bin` 属烧录阶段；
     `nvm/erase_rd/factory/fota_param` 升级时是"擦除"不是差分。
 14. **FBF 路线 config 必须与 exe 同目录**（FBFMake 只读 exe 自己目录的 config），否则会读到残留的旧 config，
-    报 `a\app.bin ... is not exist for Differential Upgrading.`。做法：把 exe+config 拷到干净工作目录、`cwd=` 该目录调用。
+    报 `a\app.bin ... is not exist for Differential Upgrading.`。做法：把 exe+config+a\b\ 拷到**同一个干净工作目录**、`cwd=` 该目录调用。
+    实测另一误判：exe 与 config/a/b 分目录时，工具不会报"找不到 config"，而是按 exe 所在目录误读父目录残留的通用多分区模板
+    （日志 `Number of images in blf file is 4`），打出项数错误的包；跑前确认 exe 目录里没有别的残留 `config`。
+15. **外部 ANSI 进程挂起在控制台等输入**：脚本起 FBFMake/adiff 时用空 stdin（0 字节 / nul 管道）接管，别让父进程控制台 stdin 被它占住等待，
+    否则进程 CPU 不涨、静默挂起（与 §1.1 弹窗卡死是两类：这条是 stdin 等待）。
 
 ---
 
@@ -359,7 +375,7 @@ print(make_minimal_package(r'<旧ZIP>', r'<新ZIP>', r'D:/work/QDM568/fota_tool/
 | `Unable to open file: a\user_app.bin` 但文件在 | 路径含中文（ANSI 转换变 `????`） | 目录改 ASCII |
 | A→B / B→A 只剩一个文件 / md5 相同 | 版本标签相同→重名覆盖；或旧产物没删 | 用尾部标签 + `_OLD/_NEW`；跑前删旧产物 |
 | `adiff` 输出未生成/为空 | 参数错（如 `-l fsall` 不被支持）、分区名错 | 看 adiff 日志尾部；确认 adiff ≥5.7.1 |
-| 差分包比预期大 | LZMA 的 system 走了 mini 方案 | 加 `-p` |
+| 差分包比预期大 | ① LZMA 的 system 走了 mini 方案；② 两版镜像本身改动块多、差异体积大，BSDiff 压缩有限 | ① 加 `-p`；② 按 64K(`0x10000`) 块统计两版 system 差异块数/差异体积，镜像改动大则包大属正常，不是配置错（777↔778：44 块里 43 块不同、差异约 1.6MB，出 540/566KB） |
 | 报空间不足 | 备份 size 不够 / 切割块太大 | 调 `-s` 或 `-ext` 借分区 |
 | 客户 app 分区被破坏 | 做 FOTA 时没把该分区固件入包 | `-a1 <客户分区> <文件>` 必须带 |
 | 打包成功但设备升级失败（地址类） | config 地址与设备实际分区表不符 | 用设备侧分区表（aboot 界面/`partition.bin`）复核 |
@@ -371,11 +387,11 @@ print(make_minimal_package(r'<旧ZIP>', r'<新ZIP>', r'D:/work/QDM568/fota_tool/
 ## 7. 交付自检清单
 
 - [ ] **包型对**：全量包体积 ≈ app + 9 KB、`nOfImages = 1`、a\ 只有 1 个 app 文件；
-      差分/QDM562 三镜像包体积为变化块量级、`nOfImages = 3`
+      差分包体积为变化块量级、`nOfImages = 本次纳入的差异分区数`（QDM562 1~3，与 config 项数一致）
 - [ ] 每项 `_Image_Flash_Entry_Address` 都等于该版本包 `partition.bin` 里同名分区的 **Start**（非 vStart）
 - [ ] 输出目录含 `config_app`（或 `config`）+ `分区表_layout_*.txt`，能追溯 config 来源
 - [ ] 用 `scripts/verify_fbf_package.py` 独立自检：头 `Marvell_FBF`、地址在包内、**每张镜像整张连续嵌入**
-      （防"其实是差分/被截断"）；`--expect-images 1`（全量包）/ `3`（QDM562 差分）对账头内记录条数
+      （防"其实是差分/被截断"）；`--expect-images N`（N=config 项数；全量包 1、差分按实际纳入分区数）对账头内记录条数
 - [ ] 被问"这包能升哪些版本"时，用 §0.1 的口径回答（不挑版本的是全量包），别照抄老文案
 - [ ] 双向包两个方向 md5 不同、大小合理（同板同布局时应接近）
 - [ ] 日志/记录落在输出目录（`做包记录_*.txt` 或 `build_log_*.txt`）
