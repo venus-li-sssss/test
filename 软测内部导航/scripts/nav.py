@@ -76,16 +76,6 @@ if _cfg_path.exists():
 TOKEN = os.environ.get("NAV_PORTAL_TOKEN") or _cfg.get("nav_portal_token", "")
 GH_TOKEN = os.environ.get("GITHUB_TOKEN") or _cfg.get("github_token", "")
 
-
-def _decode_tok(v):
-    """公开 token（非机密）：支持 config 里用 hex: 前缀存，避开 GitHub push protection。"""
-    if isinstance(v, str) and v.startswith("hex:"):
-        return bytes.fromhex(v[4:]).decode()
-    return v
-
-
-GH_TOKEN = _decode_tok(GH_TOKEN)
-
 USAGE = __doc__
 
 

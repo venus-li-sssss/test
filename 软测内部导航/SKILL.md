@@ -370,11 +370,22 @@ python scripts/audit_cards.py --json       # 机器可读
 2. `scripts/config.local.json`（参考 `config.example.json`）。
 
 本机已配好 `scripts/config.local.json`（2026-11-20 验证：18 分类 / 62 链接可读）。
-**导航 token 和 GitHub token 都是公开信息，不用保密**（2026-12-17 用户确认）：`scripts/config.local.json` 已随本 skill 一起提交在公开仓库里，换机器拉下来即可直接用，无需另配。
-其中 `github_token` 用 `hex:` 前缀存（hex 编码原文）以避开 GitHub push protection，`nav.py` 读到 `hex:` 会自动解码，环境变量 `GITHUB_TOKEN` 直接传明文即可。
-旧口径“token 不进仓库 / 需轮换”作废。
+换机器时复制 `config.example.json` 填 token 即可。**token 不进仓库**（`config.local.json` 在 `.gitignore`；push 记得 `--exclude`，见 ⑥）。
 
 ## ⑪ 历史快照（只对比趋势，别当现状）
+
+- **2026-12-23**：**日志抓取 v3.11**（改的是工作区 `串口日志抓取\日志抓取.cs`，工具源码在本地，云盘里有副本）：
+  ① **拔线不再占串口**——空闲时每 1 秒查设备枚举、每路串口挂一个看门狗线程（400ms）跨线程 `Dispose` 踢醒卡死的 `Read`，
+  停止/再启动时对没退干净的僵尸线程也强制释放句柄；以前只能"关掉软件重开"。
+  ② **编辑栏改成按路锁定**（只看列表里选中的那一路在不在跑），别的口在抓时照样能改没在抓的口的端口/波特率/模式，
+  新增"同一个 COM 被两路抢"启动拦截；日志目录/切割大小改成随时可改（只作用于下一次启动的目标）。
+  ③ **云盘目录定桩**：正主 = 卡片 url 那个 `Dh9WfeMqqlw99adyXMJclf9Mngg`（v3.11 `日志抓取.exe` `IigXbqmrBoFHoRxL6z1cKmbbn2d` /
+  老名 `串口日志抓取.exe` `VQR7bBRoHo1sqSx1SpJcJZkFnzg` / `README.md` `GUpTbMHY0o0AdDx0niYc8DRZnNf` / 源码 `Rzt0brHJWoMXE9xFmSwcOWFOndc`），
+  被顶掉的旧同名文件已删。**教训：飞书上传同名文件是"再多一份"，不是覆盖**——先传新的、`tree` 里确认能下、再删旧的，
+  否则按文件名取 token 会抓到旧版本；而老目录 `GQzGfjpbQl7gCodXdjJcdgten6d` 是别人建的，
+  机器人**没有删除权**（`1062501 operate node no permission`）→ 那份同名旧 exe 清不掉，
+  脚本 `capture_serial_log.py` 的 `FEISHU_FOLDER` 已改指新目录（老目录只留 `串口日志抓取.ini` 兜底）。
+  GitHub skill `日志抓取` commit `00441f7256`；卡片 `0ae9d891-ba44-46de-b0a0-23cf47183d85` desc + `skills[]` 资源条目已刷成 v3.11；快照 18 分类 / 75 链接。
 
 - **2026-12-14**：新增**「iOS真机自动化（WDA部署）」**卡片（`9c610a95-58e3-4cfe-bf8f-757466fca2e0`，分类 测试环境搭建），
   三件套一次做完：① skill `ios-automation` 推 GitHub（commit `4a20c983cd`，14 文件：SKILL.md + iosauto/pmd3/check_signature +

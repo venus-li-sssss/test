@@ -1,4 +1,4 @@
-# 导航目录快照（2026-12-22）
+# 导航目录快照（2026-12-23）
 
 > 静态快照，仅供快速了解全貌。**实时状态以 `python scripts/nav.py <关键词>` 为准**；写入（增删改）前用 `cat list` / `link list` 取 id。
 > 图例：✅ 已有 GitHub skill 可自动化；🔗 仅链接（文档/系统，无 skill）；🚧 占位/未实现。
@@ -14,13 +14,13 @@
 | QFLASH烧录 | ✅ | https://github.com/venus-li-sssss/test/tree/main/qflash -- QFlash 烧录（QCMM/firehose）+ 内置 STM32/Unisoc/Rockchip CLI<br>https://github.com/venus-li-sssss/test/tree/main/flash-tools -- 烧录 CLI：Aboot/FreqChip/QFIL/QFlash 进下载模式与静默烧录<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/VDGtf5XA8l7pnCdHjmBcjR5Anbf?from=space_personal_filelist -- 资源·QFlash 安装包（QFlash_V7.5/V8.1）（与卡片地址同一目录） |
 | QFIL烧录 | ✅ | https://github.com/venus-li-sssss/test/tree/main/flash-tools -- 烧录 CLI：Aboot/FreqChip/QFIL/QFlash 进下载模式与静默烧录<br>https://github.com/venus-li-sssss/test/tree/main/qflash -- QFlash 烧录（QCMM/firehose）+ 内置 STM32/Unisoc/Rockchip CLI<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/Ag16fe9JElm7fmdQ6AacxvF2nTh?from=space_personal_filelist -- 资源·QFIL/QPST 安装包（与卡片地址同一目录） |
 | CAN日志抓取 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E6%97%A5%E5%BF%97%E6%8A%93%E5%8F%96 -- 串口 / J-Link RTT / RTK 差分日志抓取，输出带 ms 时间戳 .log + summary |
-| 日志抓取 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E6%97%A5%E5%BF%97%E6%8A%93%E5%8F%96 -- 串口 / J-Link RTT / CAN(ZLG) / RTK 差分日志抓取，输出带 ms 时间戳 .log + summary<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/Dh9WfeMqqlw99adyXMJclf9Mngg -- 资源·日志抓取 v3.10 云盘目录：日志抓取.exe / 串口日志抓取.exe(旧名同版本) / README / 源码 / zlgcan.zip(解压到 exe 同级=开 CAN)；exe 只能放 C 盘运行 |
+| 日志抓取 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E6%97%A5%E5%BF%97%E6%8A%93%E5%8F%96 -- 串口 / J-Link RTT / CAN(ZLG) / RTK 差分日志抓取，输出带 ms 时间戳 .log + summary<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/Dh9WfeMqqlw99adyXMJclf9Mngg -- 资源·日志抓取 v3.11 云盘目录：日志抓取.exe / 串口日志抓取.exe(旧名同版本) / README / 源码 / zlgcan.zip(解压到 exe 同级=开 CAN)；exe 只能放 C 盘运行 |
 | 做升级包 | ✅ | https://github.com/venus-li-sssss/test/tree/main/%E5%81%9A%E5%8C%85 -- FOTA 升级包制作：全量包/差分包/最小系统包，config 自动生成 + 产物自检<br>https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/HVQwfjtCGlXh85dBLhmcIPtWnBf -- 资源·做包工具与官方文档：adiff.exe / FBFMake_CF_V1.6-150.exe / config 与 config_app 模板 / fbfmake*.bat / 说明 PDF，缺工具从这里下（工具只能放纯 ASCII 路径） |
 | CATstudio日志抓取 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）：取 CATStudio_V3_0_1_76.7z / CATStudio安装说明.txt<br>https://github.com/venus-li-sssss/test/tree/main/qdm562-project -- QDM562 认口知识：Quectel USB DIAG Port（COM31）就是 CATStudio 抓 CAT LOG 的口<br>https://quectel.feishu.cn/drive/folder/AsBPfhqgDl0KlCdwviVcL78Wnog -- 资源·抓取模组日志云盘目录：CATStudio_V3_0_1_76.7z（展讯/ASR 上位机，含 vcredist_x86.exe）/ CATStudio安装说明.txt / QWinLog_V2.3(1).zip（高通） |
 | 抓取模组日志 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/AsBPfhqgDl0KlCdwviVcL78Wnog -- 资源·抓取模组日志云盘目录：QWinLog_V2.3(1).zip（高通）/ CATStudio_V3_0_1_76.7z（展讯/ASR，见「CATstudio日志抓取」）/ CATStudio安装说明.txt |
 | iOS真机自动化（WDA部署） | ✅ | https://github.com/venus-li-sssss/test/tree/main/ios-automation -- iOS真机自动化 skill：T1元素树/找元素/截图/应用列表（免签名，iOS26.6实测可跑）；T2点击输入需WDA，双路线部署：免费 pack_unsigned+Sideloadly / 付费 zsign；wda-kit一键工具包（config/preflight/pack/sign/start）<br>https://quectel.feishu.cn/drive/folder/E6WsfzLnLl8iVqd6uXlcq3msngg -- 资源·iOS自动化工具云盘：Sideloadly_v0.80.0_installer.exe / WebDriverAgentRunner-Runner.zip(v16.15.3真机包,已验无XC框架) / zsign-windows-x64.zip(v1.1.3) / WDA-Windows部署指南.md |
 
-## 测试相关（16 条）
+## 测试相关（17 条）
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
@@ -40,6 +40,7 @@
 | 独立窗口跑脚本 | ✅ | https://github.com/venus-li-sssss/test/tree/main/console-run -- explorer.exe 拉起 bat（父进程=explorer，不被宿主回收、Ctrl+C 像人工）+ console_tee 落日志 + 结束停在 pause（bat 骨架与踩坑见 SKILL.md）<br>https://github.com/venus-li-sssss/test/tree/main/console-run -- 同目录资源：console_tee.py / enumwin.ps1 / soak_watchdog.py（重启改用 explorer 拉起）；旧 console_run.py 已停用仅供备查 |
 | 半自动人工卡点 | ✅ | https://github.com/venus-li-sssss/test/tree/main/human-gate -- human_gate.py：大纲+一步一屏 / action·verdict·precheck / 前置 F / 转人工 M / jsonl 留痕；必须在 explorer 拉起的窗口里跑，否则 no_tty（exit 6）<br>https://github.com/venus-li-sssss/test/tree/main/human-gate -- 同目录资源：human_gate.py / demo_human_gate.py + SKILL.md（界面示例、CONOUT$ 绕过 pytest 捕获、no_tty 坑）；窗口起法见 console-run |
 | 全盘搜文件（Everything） | ✅ | https://github.com/venus-li-sssss/test/tree/main/everything-search -- Everything 全盘秒搜：es.exe IPC 结构化 JSON 输出、语法速查、es.exe 自动下载、索引服务自动拉起、selftest 20 条回归<br>https://quectel.feishu.cn/drive/folder/R2rMfvsJsliMnbdSdEVcC6Qqnyc -- 资源·Everything 安装包目录（基础软件存放/everything）：Everything.7z 绿色便携版 1.4.1.1017 + es.exe 官方命令行客户端 |
+| COM口占用查询 | ✅ | https://github.com/venus-li-sssss/test/tree/main/com-port-owner -- 查 COM 口被哪个进程占用：注册表 SERIALCOMM 映射 + handle64 扫句柄，列出占用进程 pid/路径/命令行；--probe 探空闲/占用、--kill 释放 |
 
 ## 项目信息（3 条）
 
