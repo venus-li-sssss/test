@@ -374,6 +374,25 @@ python scripts/audit_cards.py --json       # 机器可读
 
 ## ⑪ 历史快照（只对比趋势，别当现状）
 
+- **2026-12-23（晚）**：**日志抓取 v3.12**（用户实测打回：v3.11「插拔后大概率还是恢复不了、只能重启软件」）。
+  根因三条，都已修并同步云盘 + skill + 卡片：
+  ① v3.11 拿 `SerialPort.GetPortNames()` 当闸门 —— 枚举有缓存/延迟，误判一次就**压根不调 Open**，永远卡在 WAIT；
+  现在枚举只当参考，重连永远真试一次。
+  ② 线程卡在 `Read()` 里时只 `Dispose` 踢不动：.NET 关串口还要等它自己那个 `WaitCommEvent` 的 IRP，
+  设备拔了永不完成 → 关串口跟着挂死 → 句柄一直被本进程占着。
+  v3.12 用反射挖出 `SerialPort` 内部 `SafeFileHandle` → `CancelIoEx(handle, NULL)` 取消该句柄全部挂起 I/O →
+  再把 `Close` 丢独立后台线程等（`日志抓取.cs` 的 `GetPortHandle` / `ClosePort`）。
+  实测（COM129 把 ReadTimeout 设 60s 模拟卡死）：句柄挖到、`CancelIoEx=True`、读线程 1.5s 内以
+  「已中止 I/O 操作」返回、`Close` 25ms、30ms 后同口重开成功。
+  ③ 重连退避 0.5→5s 且**只有 Open 成功才重置**（收到数据不重置）→ 掉线一会儿就变成 5 秒才试一次；
+  现在 0.3s（10 秒内）→0.8s→封顶 1.5s，收到数据立即清零，另加「口还在但收不到」时用 `ClearCommError`
+  （`BytesToRead`）探句柄死活，以及按设备友好名（WMI `Win32_PnPEntity`）**自动跟随换掉的 COM 号**。
+  属性版本同步升到 **3.12.0.0**（`AssemblyInfo.cs` 与 `日志抓取.cs` 的 `Version` 两处都要改，见上条教训）。
+  云盘 `Dh9WfeMqqlw99adyXMJclf9Mngg`：`日志抓取.exe` `VPsGbktmNoVrCXxJUiHclsqpnNd` /
+  `串口日志抓取.exe` `L4sAb36rDo2J1pxTIFEcErpznjd` / `README.md` `QDK2bcAOyo8QJAxbYqnc1yGCn0A` /
+  源码 `GlGjbYFIqot98wxOefjcQ2tbnyb` / `AssemblyInfo.cs` `ImcdbhMGro7EvexuAHkcqMQ6npc`，旧同名文件已删干净。
+  GitHub skill `日志抓取` commit `c2949970a8`；卡片 `0ae9d891` desc/资源条目已刷 v3.12。
+
 - **2026-12-23**：**日志抓取 v3.11**（改的是工作区 `串口日志抓取\日志抓取.cs`，工具源码在本地，云盘里有副本）：
   ① **拔线不再占串口**——空闲时每 1 秒查设备枚举、每路串口挂一个看门狗线程（400ms）跨线程 `Dispose` 踢醒卡死的 `Read`，
   停止/再启动时对没退干净的僵尸线程也强制释放句柄；以前只能"关掉软件重开"。
