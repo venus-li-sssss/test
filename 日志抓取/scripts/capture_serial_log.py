@@ -41,10 +41,10 @@ FEISHU_FOLDER = "Dh9WfeMqqlw99adyXMJclf9Mngg"   # 飞书云盘「日志抓取」
 #    正常流程是先列 FEISHU_FOLDER 按文件名取最新 token（见 _resolve_tokens）。
 #    串口日志抓取.ini 不入新目录（那是机器本地配置），这一项继续走内置 token。
 FEISHU_FILES = {
-    "日志抓取.exe": "IigXbqmrBoFHoRxL6z1cKmbbn2d",        # v3.11
-    "串口日志抓取.exe": "VQR7bBRoHo1sqSx1SpJcJZkFnzg",    # v3.11（老名字，同版本）
+    "日志抓取.exe": "RvNpb3P3Goj92WxI5thcQBMQnSh",        # v3.11.0.0
+    "串口日志抓取.exe": "WnZ1bEQ2iodrVJxrGqWcgNs0nZe",    # v3.11.0.0（老名字，同版本）
     "串口日志抓取.ini": "J1NNbK7YUooChExqpdtciDC3nad",
-    "README.md": "GUpTbMHY0o0AdDx0niYc8DRZnNf",
+    "README.md": "SCwMbQE4HoNVbNxaE1Wc4VVhnbg",
 }
 FEISHU_BASE = "https://open.feishu.cn"
 _TOKEN_CACHE = os.path.join(os.path.expanduser("~"), ".feishu_tat_cache.json")

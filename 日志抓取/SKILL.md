@@ -77,6 +77,12 @@ RTK 是**串口接口上的附加配置组**（`--rtk-host/--rtk-port/--rtk-moun
 诊断日志（`<日志目录>\script_logs\script_<别名>_<时间>.log`）里能看到新痕迹：
 `[watchdog] COMx 已从系统消失但句柄还占着，强制释放串口`、`=== WAIT COMx：设备还没出现 ===`。
 
+> ⚠️ **版本号有两个地方**，发版都要改（2026-12-23 就漏过一次，属性里还显示 3.10.0）：
+> `AssemblyInfo.cs` 的 `AssemblyVersion / AssemblyFileVersion / AssemblyInformationalVersion`
+> = 右键「属性 → 详细信息」的版本；`日志抓取.cs` 里的 `internal const string Version`
+> = 窗口标题和 `status.json` 的 `version`。改完跑 `build.bat`，再用
+> `powershell "Get-Item .\日志抓取.exe | Select -Expand VersionInfo"` 核对。
+
 ## J-Link RTT（不用串口也能抓 MCU 日志）
 
 直接调 `JLinkARM.dll` 的 RTT 终端 API，不走 UART。读到的字节和串口完全走同一套下游流程
