@@ -333,7 +333,7 @@ desc 只留：一句话「输入→输出」+ 已做成 skill（目录名）+ �
 仓库里已实现的目录（实时以导航返回为准，2026-11-18 盘点）：
 
 - 烧录：`flash-tools`、`qflash`
-- 日志：`日志抓取`（串口/RTT/RTK）、`log-analysis`
+- 日志：`日志抓取`（串口/RTT/RTK）、`log-analysis`、`script-log-grab`（按脚本日志错误轮次/事件/时间段抓设备日志并按轮次分包）
 - 做包：`做包`
 - 测试与报告：`版本系统测试报告生成`、`对外报告`、`test-case-writer`（本地）、`pressure-test`、`auto-test`（本地）
 - JIRA / 修改点：`jira-data-access`、`changelist2xlsx`
@@ -373,6 +373,9 @@ python scripts/audit_cards.py --json       # 机器可读
 换机器时复制 `config.example.json` 填 token 即可。**token 不进仓库**（`config.local.json` 在 `.gitignore`；push 记得 `--exclude`，见 ⑥）。
 
 ## ⑪ 历史快照（只对比趋势，别当现状）
+
+- **2026-12-24**：新增**「按脚本抓日志」**卡片（`b07bce65-442e-460f-94ba-b6673dde7885`，分类 测试相关，sort 18）+ GitHub skill `script-log-grab`（commit `4c96a482`，`scripts/grab_logs.py` + `SKILL.md`）：输入脚本日志 `run_YYYYMMDD_HHMMSS.log` + 设备日志目录 → 用 `--fail`（RESULT `status=FAIL` 或 `device_fails` 非空）/ `--rounds`（如 `1903,2723`）/ `--event`（关键词或正则，如 `"转圈卡住|WDA\] 异常"`）/ `--since --until` 选轮次，`--dry-run` 预览；输出按轮次建文件夹（`01_脚本日志` 片段 / `02_设备日志` 分 `CDC日志`、`CAT日志`、`DEBUG日志` / `03_截图证据` / `轮次说明.md`）+ 根目录 `00_总览.md`、`轮次清单.csv`、`00_原始完整日志` 快照。
+  **实测经验（QDM562 感应解锁压测，2026-12-24）**：① **"错误轮次"判定先核对脚本日志本身**——用户说 `run_20261223_214644.log` 有 2 个 FAIL，实测该文件 306 轮全 PASS、`ios_rounds_*.json` 里 `FAIL:0`；全目录唯一 2 FAIL 的是 `run_20261221_210032.log`（第 1903 轮 12-22 10:11:57~10:26:28、第 2723 轮 16:17:42~16:34:58，均 `device_fails=["系统弹窗「连接不成功」"]`，场景 keep_bt），把候选摆给用户确认后才动手；**PASS 但"转圈卡住"（重启 App 自动恢复）不等于 FAIL，别擅自当错误轮次**（第一次按 214644 硬做了 55 个"转圈卡住"文件夹被打回，全部删掉重做）。② **`FAIL` 大小写坑**：`device_fails` 字段本身含 `fail`，PowerShell `-match 'FAIL'` 不区分大小写会命中每条 RESULT，要用 `-cmatch` 或解析 JSON 看 `status`/`device_fails`。③ **轮次时间窗**：脚本日志只有 `[HH:MM:SS]`，日期从文件名 `run_YYYYMMDD_HHMMSS` 推，时钟回跳 >12h 判跨天；起点=`===== 第 N 轮`，终点=该轮 `RESULT` 行。④ **CDC** 按 10MB 滚动（`_1.._12`），一轮常跨多个文件，按首尾 `[YYYY-MM-DD HH:MM:SS.mmm]` 取重叠整文件；**CATStudio** 文件 `Log YYYY-MM-DD HH;MM;SS[_FileN].icl/.ild`（分号），覆盖区间用 mtime 链（`FileN` 起=上一文件止），**0 字节文件要跳过不推进**，`.icl/.ild` 成对、单对约 230MB 用 NTFS 硬链接省空间；CAT 会中途停（12-23 场停在 10:14:02，`File25` 为 0 字节），要写"覆盖不足"说明。⑤ **DEBUG_*.log 常是 0 字节**（COM17 无输出），真正设备串口文本在 `com35_*.log`/`com36_*.log`；`Desktop\logs` 只有 12-23 的日志时，12-22 的 FAIL 轮要如实写"无 CDC/DEBUG"。⑥ 截图 `video\run_<runid>\shots\HHMMSS_*.png` 按轮次时间窗(+5s)挑，并收摘录里 `[截图]` 路径。⑦ 正在写入的日志必须共享读（`FileShare.ReadWrite`）；输出先放 `00_原始完整日志` 快照。⑧ 写错/换轮次重建前先清空自己生成的旧输出目录，不动用户原始日志。
 
 - **2026-12-23（晚）**：**日志抓取 v3.12**（用户实测打回：v3.11「插拔后大概率还是恢复不了、只能重启软件」）。
   根因三条，都已修并同步云盘 + skill + 卡片：

@@ -1,4 +1,4 @@
-# 导航目录快照（2026-12-23）
+# 导航目录快照（2026-12-24）
 
 > 静态快照，仅供快速了解全貌。**实时状态以 `python scripts/nav.py <关键词>` 为准**；写入（增删改）前用 `cat list` / `link list` 取 id。
 > 图例：✅ 已有 GitHub skill 可自动化；🔗 仅链接（文档/系统，无 skill）；🚧 占位/未实现。
@@ -20,7 +20,7 @@
 | 抓取模组日志 | ✅ | https://github.com/venus-li-sssss/test/tree/main/feishu-software-download -- 经「飞书云盘」：按关键词搜飞书云盘并下载文件（免扫码）；也能读 wiki/云文档正文<br>https://quectel.feishu.cn/drive/folder/AsBPfhqgDl0KlCdwviVcL78Wnog -- 资源·抓取模组日志云盘目录：QWinLog_V2.3(1).zip（高通）/ CATStudio_V3_0_1_76.7z（展讯/ASR，见「CATstudio日志抓取」）/ CATStudio安装说明.txt |
 | iOS真机自动化（WDA部署） | ✅ | https://github.com/venus-li-sssss/test/tree/main/ios-automation -- iOS真机自动化 skill：T1元素树/找元素/截图/应用列表（免签名，iOS26.6实测可跑）；T2点击输入需WDA，双路线部署：免费 pack_unsigned+Sideloadly / 付费 zsign；wda-kit一键工具包（config/preflight/pack/sign/start）<br>https://quectel.feishu.cn/drive/folder/E6WsfzLnLl8iVqd6uXlcq3msngg -- 资源·iOS自动化工具云盘：Sideloadly_v0.80.0_installer.exe / WebDriverAgentRunner-Runner.zip(v16.15.3真机包,已验无XC框架) / zsign-windows-x64.zip(v1.1.3) / WDA-Windows部署指南.md |
 
-## 测试相关（17 条）
+## 测试相关（18 条）
 
 | 入口 | 状态 | 关联 skill / 说明 |
 |---|---|---|
@@ -41,6 +41,7 @@
 | 半自动人工卡点 | ✅ | https://github.com/venus-li-sssss/test/tree/main/human-gate -- human_gate.py：大纲+一步一屏 / action·verdict·precheck / 前置 F / 转人工 M / jsonl 留痕；必须在 explorer 拉起的窗口里跑，否则 no_tty（exit 6）<br>https://github.com/venus-li-sssss/test/tree/main/human-gate -- 同目录资源：human_gate.py / demo_human_gate.py + SKILL.md（界面示例、CONOUT$ 绕过 pytest 捕获、no_tty 坑）；窗口起法见 console-run |
 | 全盘搜文件（Everything） | ✅ | https://github.com/venus-li-sssss/test/tree/main/everything-search -- Everything 全盘秒搜：es.exe IPC 结构化 JSON 输出、语法速查、es.exe 自动下载、索引服务自动拉起、selftest 20 条回归<br>https://quectel.feishu.cn/drive/folder/R2rMfvsJsliMnbdSdEVcC6Qqnyc -- 资源·Everything 安装包目录（基础软件存放/everything）：Everything.7z 绿色便携版 1.4.1.1017 + es.exe 官方命令行客户端 |
 | COM口占用查询 | ✅ | https://github.com/venus-li-sssss/test/tree/main/com-port-owner -- 查 COM 口被哪个进程占用：注册表 SERIALCOMM 映射 + handle64 扫句柄，列出占用进程 pid/路径/命令行；--probe 探空闲/占用、--kill 释放 |
+| 按脚本抓日志 | ✅ | https://github.com/venus-li-sssss/test/tree/main/script-log-grab -- 按脚本日志错误轮次/事件/时间段抓日志分包：grab_logs.py --fail/--rounds/--event/--since --until；CAT同盘硬链接、CDC/DEBUG/截图按时间窗自动匹配<br>https://github.com/venus-li-sssss/test/tree/main/script-log-grab -- 资源·同目录：scripts/grab_logs.py（主脚本）+ SKILL.md（用法、输出结构与踩坑） |
 
 ## 项目信息（3 条）
 
