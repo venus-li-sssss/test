@@ -1,13 +1,13 @@
 ---
 name: log-analysis
-description: 'Use this skill to analyze log files of any size (small files up to hundreds of MB): single-log error analysis, device log + script log joint analysis, guide-based deep analysis, fault troubleshooting, and comparing a normal round against an abnormal round to find why a test fails, times out or occasionally misbehaves. Triggers: "分析日志", "日志分析", "日志对比", "故障排查", "根因分析", "运行结果统计", "为什么超时", "升级超时", "偶发失败", "压测失败原因", "设备日志和脚本日志联合分析", "对比正常和异常日志", "script_log / upper_log / real_time_log / serial log 分析", upgrade (OTA/IAP/FOTA) timeouts, retransmission or packet-loss analysis.'
+description: 'Use this skill to analyze log files of any size (small files up to hundreds of MB): single-log error analysis, device log + script log joint analysis, guide-based deep analysis, fault troubleshooting, comparing a normal round against an abnormal round, and top-down layered localization (script log -> device CDC log -> module CAT log -> phone HCI -> air sniffer .btt). Triggers: "分析日志", "日志分析", "日志对比", "故障排查", "根因分析", "运行结果统计", "为什么超时", "升级超时", "偶发失败", "压测失败原因", "设备日志和脚本日志联合分析", "对比正常和异常日志", "分层定位", "层层递进", "CDC 日志", "CAT LOG", "HCI 日志", "空口包", "btt", "script_log / upper_log / real_time_log / serial log 分析", upgrade (OTA/IAP/FOTA) timeouts, retransmission or packet-loss analysis.'
 ---
 
 # 日志分析 Skill
 
 用脚本流式处理日志（不依赖文件大小），先给出"每轮结果 + 耗时"，再取一轮正常、一轮异常做对比，量化差异、找到突变点、排除假设，最后区分"已证实"和"未证实"。
 
-经验来源：QDM559 T-BOX 上位机升级压测，三份日志共 670MB，见 [references/upgrade-timeout-case.md](references/upgrade-timeout-case.md)。已知错误码见 [references/error-codes.md](references/error-codes.md)。
+经验来源：QDM559 T-BOX 上位机升级压测，三份日志共 670MB，见 [references/upgrade-timeout-case.md](references/upgrade-timeout-case.md)；QDM562 蓝牙「连接不成功」分层定位，见 [references/qdm562-bt-pair-timeout-case.md](references/qdm562-bt-pair-timeout-case.md)。已知错误码见 [references/error-codes.md](references/error-codes.md)。
 
 ## 分析模式
 
@@ -25,6 +25,29 @@ description: 'Use this skill to analyze log files of any size (small files up to
 3. **关联匹配**：脚本侧的指令下发、状态查询，对应设备侧的响应、执行结果。
 4. **链路还原**：还原从指令下发到设备执行的完整链路，找到第一个与正常轮不同的环节。
 5. **归因到层**：明确故障发生在云端 / 网络 / 设备 / 上位机 / 脚本哪一层。
+
+
+## 分层递进（从大到小，层层下沉到根因）
+
+多类日志同时在手时按「**上层先缩范围、下层只查窗内**」的顺序，不要从最底层开始通读。
+每一层只回答一个问题，并把时间窗继续传给下一层：
+
+| 层 | 日志 | 只回答什么 | 怎么拿到 |
+|:---|:---|:---|:---|
+| 1 脚本/控制 | `script_log_*`、`run_*.log`、压测逐轮日志 | **哪一轮、几点、什么现象**（FAIL/超时/弹窗）？时间窗 `[t0, t1]` 是多少？ | `run_summary.py` 看每轮耗时/结果；`--detail N` 看该轮阶段时间线 |
+| 2 设备固件（CDC/DEBUG） | `com5_*.log`、`CDC_*.log`、`real_time_log_*` | 设备端在 `[t0, t1]` **收到什么、有没有报错**？ | `window_patterns.py --from/--to` + `raw_window.py`；QDM562 的 CDC 日志还可用 `qdm562-cdc-status` skill 判模块状态 |
+| 3 模组/基带（CAT） | CATStudio `.icl` + 同名 `.ild` | 模组/基带侧有没有 **异常（掉网/assert/复位）**？ | CATStudio 需要与固件版本匹配的 `DBG/KERNEL_MDB.txt`（在固件版本包 DBG 里）；`.icl/.ild` 必须成对 |
+| 4 手机侧 HCI | `hci_*.pcapng` | 手机看到什么（连上/被断开/超时），**和上一层的时间点对不对得上**？ | `tshark -r x.pcapng -Y "bthci_evt.code == 0x03 || bthci_evt.code == 0x05" -T fields -e frame.time -e bthci_evt.connection_handle -e bthci_evt.status -e bthci_evt.reason` |
+| 5 空口包 | Ellisys `.btt` | 空中**到底发生什么**（连接/拒绝/加密）？ | Ellisys Bluetooth Analyzer（`*.btt` 是 Ellisys Trace File，tshark 读不了；文件常 200MB+，32 位程序加载慢） |
+
+做法：
+1. **先上一层拿时间窗**：例如脚本第 1903 轮 10:23:18 报「连接不成功」→ 时间窗取 10:23:05~10:23:40。
+2. **窗口外不看**：每下一层只 `--from/--to` 截该窗口；窗口外的内容只用于确认「平时正常」的对照。
+3. **每层写一行结论**：`[层] 时间窗内看到什么 → 能否解释上一层的现象 → 缺什么`。
+4. **对齐留余量**：各层时钟源不同（PC、手机 HCI、空中捕获、模组），按 ±0.5s 留余量；对不上先查时钟，不要先下结论。
+5. **哪一层解释了上一层的现象就停在那里**，结论分清「已证实 / 已排除 / 待确认」；底两层（CAT/空口）多半是**确认或补充**，不改变已由 CDC/HCI 锁定的方向，除非上层证据不足。
+
+示例（QDM562EA-381）：脚本层 → 10:23:18 连接不成功，WDA 卡 9.5 分钟 → CDC 层 10:23:09~10:23:34 连续 8 次 `pair timeout, not allow to create acl` + `ACL disconnect reason 0x0016` → HCI 层 8 次 `Connect Complete` 后 0.1~0.2s `Disconnect Complete(reason 0x13)` 逐条对齐 → 根因落在 ECU 配对窗口过期（详见 references 案例）。
 
 ## 0. 开始前必须做的检查
 
@@ -44,9 +67,13 @@ description: 'Use this skill to analyze log files of any size (small files up to
 |:---|:---|:---|
 | 脚本/控制日志 | `script_log_*` | 每轮步骤、判定、PASS/FAIL 统计，定位哪一轮异常 |
 | 上位机/串口报文日志 | `upper_log_*`、`serial_*` | 收发帧，看协议层时序、重发、超时 |
-| 设备固件日志 | `real_time_log_*`、`debug_*` | 设备端内部状态，看设备有没有收到、有没有报错 |
+| 设备固件日志 | `real_time_log_*`、`debug_*`、`com*.log`（CDC 打印） | 设备端内部状态，看设备有没有收到、有没有报错；CDC 打印可直接用 `qdm562-cdc-status` skill 判状态 |
+| 模组/基带 CAT 日志 | `Log YYYY-MM-DD HH;MM;SS_FileNN.icl` + 同名 `.ild` | 模组侧（DIAG）日志；CATStudio 解码需要同版本固件的 `DBG/KERNEL_MDB.txt`（固件包 DBG 目录） |
+| 手机侧 HCI | `hci_*.pcapng` | 手机蓝牙控制器收发；用 Wireshark/tshark 看 Connect Complete / Disconnect Complete |
+| 空口包 | `*.btt`（Ellisys Trace File） | 空中抓包；用 Ellisys Bluetooth Analyzer（或 Ellisys CLI）；tshark 不能读 |
 
-三份日志时间戳格式可能不同（带日期/不带日期），时钟可能有几十毫秒偏差，对齐时要留余量。
+各日志时间戳格式可能不同（带日期/不带日期），时钟可能有几十毫秒偏差，对齐时要留余量。
+多类日志同时在手时按上面的「分层递进」从脚本层往下一层层缩小。
 
 ## 2. 分析流程
 
@@ -130,6 +157,9 @@ python -X utf8 raw_window.py <dev_log> --from 17:30:00 --to 17:30:05 --exclude "
 - **轮询行很多**：脚本日志里每 3 秒一行"等待…状态"，用 `--poll` 折叠，不要逐行读。
 - **先别猜根因**：先有每轮耗时和突变点，再谈原因；不要把相关性当因果。
 - **不要修改被分析的日志**，临时文件放 `%TEMP%`。
+- **CAT `.icl/.ild` 需要配对的 MDB（`KERNEL_MDB.txt`）**：MDB 在对应固件版本包的 `DBG/KERNEL_MDB.txt`；没有它只有 .icl 里的文本打印可看。`.icl/.ild` 必须同名成对。
+- **`.btt` 只有 Ellisys 系软件能读**（tshark/pcapng 解析不了）；文件大时先用时间窗文件，别直接整包加载。
+- **HCI pcapng 的 `bthci_evt.reason`**：0x13=Remote User Terminated（远端主动断开）、0x16=Connection Terminated By Local Host（本端主动断开）。ECU 侧 CDC 的 `handle ACL disconnect reason 0x0016` 与手机 HCI 的 `Disconnect Complete reason 0x13` 是同一次断开的两个视角。
 
 ## 4. 汇报模板
 
