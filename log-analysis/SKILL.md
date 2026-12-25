@@ -7,7 +7,7 @@ description: 'Use this skill to analyze log files of any size (small files up to
 
 用脚本流式处理日志（不依赖文件大小），先给出"每轮结果 + 耗时"，再取一轮正常、一轮异常做对比，量化差异、找到突变点、排除假设，最后区分"已证实"和"未证实"。
 
-经验来源：QDM559 T-BOX 上位机升级压测，三份日志共 670MB，见 [references/upgrade-timeout-case.md](references/upgrade-timeout-case.md)；QDM562 蓝牙「连接不成功」分层定位，见 [references/qdm562-bt-pair-timeout-case.md](references/qdm562-bt-pair-timeout-case.md)。已知错误码见 [references/error-codes.md](references/error-codes.md)。
+经验来源：QDM559 T-BOX 上位机升级压测，三份日志共 670MB，见 [references/upgrade-timeout-case.md](references/upgrade-timeout-case.md)；QDM562 蓝牙「连接不成功」分层定位，见 [references/qdm562-bt-pair-timeout-case.md](references/qdm562-bt-pair-timeout-case.md)。已知错误码见 [references/error-codes.md](references/error-codes.md)；CAT LOG 与空口 .btt 的解析入口/踩坑见 [references/cat-log-and-btt-parsing.md](references/cat-log-and-btt-parsing.md)。
 
 ## 分析模式
 
