@@ -36,7 +36,7 @@ def rec_ok(b, s, sz):
         return False
     if b[s] or b[s + 2] or b[s + 3] or b[s + 4]:
         return False
-    if b[s + 11] or b[s + 12]:
+    if b[s + 12]:
         return False
     if b[s + 17] or b[s + 18] or b[s + 19] or b[s + 20]:
         return False
@@ -117,6 +117,9 @@ def ad_walk(pdu, off):
             i += 1
             continue
         if i + 1 + L > n:
+            # 新版 .btt 的 AD 列表后可能带 1~2 字节尾部（如 RSSI），允许小尾差
+            if cnt > 0 and (n - i) <= 2:
+                break
             return False, "", None
         t = pdu[i + 1]
         val = pdu[i + 2:i + 1 + L]
