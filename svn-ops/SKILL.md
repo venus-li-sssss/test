@@ -46,7 +46,17 @@ set SV=python "<此 SKILL.md 所在目录>\scripts\svn_ops.py"
 
 别名后面还能接子路径，例：`报告/版本测试报告` 自动展开成完整 URL。
 
-## 三、target 怎么写（所有子命令通用）
+## 三、SVN 目录结构（先查地图再敲路径）
+
+**`references/svn_tree.md` 是内部 SVN 的目录地图**（2026-12-31 快照）：仓库总览、
+组织级体系库、统一项目模板（`01_ProjectPlan / 02_RequirementManagement / 03_ProjectTest /
+04_ProjectManagement`，报告都在 `03_ProjectTest/02_SoftwareTestingReport` 下的六个子类目录）、
+01_MOB 全部 121 个项目名、常用 target 速查表。
+
+不确定某个项目/目录存在不存在时：**先读 references/svn_tree.md**；要精确最新内容再
+`ls` / `tree` 现查，别凭印象猜路径。地图过期时的更新方法写在文件末尾「维护说明」。
+
+## 四、target 怎么写（所有子命令通用）
 
 target 支持三种写法：
 
@@ -56,7 +66,7 @@ target 支持三种写法：
 
 换仓库用 `--repo https://.../svn/xxx` 或环境变量 `SVN_REPO`。
 
-## 四、子命令表
+## 五、子命令表
 
 | 命令 | 作用 | 关键参数 |
 |---|---|---|
@@ -78,7 +88,7 @@ target 支持三种写法：
 | `proj <项目名> [--sub 子路径]` | 按项目名快速 checkout（如 `proj QDM559 --sub 03_ProjectTest/02_SoftwareTestingReport`） | `--group` 默认 `01_MOB` |
 | `reg` / `presets` | 看本地目录↔远端URL 登记表 / 看预设 | `reg --forget 路径` |
 
-## 五、上传到底走哪条路（选对了才不报错）
+## 六、上传到底走哪条路（选对了才不报错）
 
 ```
 要传的东西在本地、SVN 上还没有这个文件
@@ -96,7 +106,7 @@ target 支持三种写法：
 - 长中文日志用 `--message-file log.txt`（脚本内部 `--encoding utf-8`，避免 cmd codepage 乱码）。
 - `upload` 会把父目录的**整个工作副本**放在 `~/.svn-ops/wc/`（按 URL 命名），并登记进 `~/.svn-ops/registry.json`；下次同目录上传直接复用，不重复 checkout。
 
-## 六、实测口径（踩过的坑，写死在脚本里）
+## 七、实测口径（踩过的坑，写死在脚本里）
 
 1. **中文路径必须 URL 编码**：`branches/软测` 直接传给 svn 会 `E170000 URL 不存在`。
    脚本 `quote_url()` 按段编码，且先 unquote 再 quote，重复传已编码的 URL 不会二次编码。
@@ -108,7 +118,7 @@ target 支持三种写法：
 5. **out of date（E195020）**：提交前别人已更新 → 脚本报「先 update 再提交」，不盲目重试。
 6. **别名后面带子路径**：`报告/版本测试报告` 已支持前缀展开（早期只支持整段命中，踩过坑）。
 
-## 七、和相邻 skill 的分工
+## 八、和相邻 skill 的分工
 
 | 要下的东西 | 用哪个 |
 |---|---|
@@ -117,7 +127,7 @@ target 支持三种写法：
 | 移远网盘 qdisk 上的资源 | `qdisk-quectel` |
 | 生成的报告归档到 SVN | 本 skill 的 `upload`（配合「版本系统测试报告生成」） |
 
-## 八、自检（换机器第一次跑）
+## 九、自检（换机器第一次跑）
 
 ```bat
 %SV% presets
